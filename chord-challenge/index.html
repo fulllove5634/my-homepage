@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0D0C19">
+<meta name="theme-color" content="#0B0D17">
 <meta name="description" content="멜로MR CHORD CHALLENGE — 30초, 화음을 완성하라. 숨어 있는 음을 찾아 당신의 음악을 완성하세요.">
 <title>MELO MR — CHORD CHALLENGE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,7 @@
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
 :root{
-  --bg:#0D0C19;--card:#1B182C;--main:#8960E8;--accent:#C6B5FF;--ink:#F4F0FF;--sub:#A7A3BA;--bad:#FF526D;--line:#2C2742;
+  --bg:#0B0D17;--card:#1C2033;--main:#8B5CF6;--accent:#A78BFA;--ink:#F5F5FA;--sub:#9296AC;--bad:#F87171;--line:#292D40;
   --en:"Space Grotesk","Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --ko:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
 }
@@ -37,10 +37,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .mute .off{display:none}.mute.muted .on{display:none}.mute.muted .off{display:block}
 .title{font:600 12px/1 var(--en);letter-spacing:.3em;color:var(--accent);text-align:center;margin-top:-4px}
 .hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stat{background:linear-gradient(180deg,#221e37,#1B182C);border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:inset 0 1px 0 #ffffff0d}
+.stat{background:linear-gradient(180deg,#221e37,#1C2033);border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:inset 0 1px 0 #ffffff0d}
 .stat span{display:block;font:600 10px/1.2 var(--en);letter-spacing:.16em;color:var(--sub)}
 .stat strong{display:block;font:600 22px/1.15 var(--en);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.stat.time.low{border-color:#ff526d66}
+.stat.time.low{border-color:#F8717166}
 .stat.time.low strong{color:var(--bad);animation:blink .5s infinite alternate}
 @keyframes blink{to{opacity:.5}}
 .prog{height:4px;border-radius:9px;background:#ffffff12;overflow:hidden}
@@ -49,7 +49,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 
 /* ---------- 코드 패널 ---------- */
 .chord{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:16px;overflow:hidden;
-  background:linear-gradient(135deg,#251f40,#1B182C 60%);border:1px solid #3a3160;box-shadow:inset 0 1px 0 #ffffff12,0 10px 24px -16px #000}
+  background:linear-gradient(135deg,#251f40,#1C2033 60%);border:1px solid #3a3160;box-shadow:inset 0 1px 0 #ffffff12,0 10px 24px -16px #000}
 .chord .wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5}
 .chord .info{flex:1;min-width:0;position:relative}
 .chord .k{font:600 10px/1 var(--en);letter-spacing:.2em;color:var(--sub)}
@@ -61,9 +61,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .slot small{display:block;font:600 9px/1 var(--en);letter-spacing:.1em;margin-top:2px;opacity:.8}
 .slot.on{border:1px solid var(--accent);background:linear-gradient(160deg,#9b77f0,#6a40d8);color:#fff;font-family:var(--ko);font-weight:800;animation:slotIn .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes slotIn{from{transform:scale(.6);opacity:.3}}
-.chord.done .slot{box-shadow:0 0 0 2px var(--accent),0 0 22px 4px #8960e8aa;animation:slotGlow .9s ease-out}
+.chord.done .slot{box-shadow:0 0 0 2px var(--accent),0 0 22px 4px #8B5CF6aa;animation:slotGlow .9s ease-out}
 @keyframes slotGlow{30%{transform:scale(1.08)}}
-.complete{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;background:#1B182Cee;opacity:0;pointer-events:none;z-index:2}
+.complete{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;background:#1C2033ee;opacity:0;pointer-events:none;z-index:2}
 .complete b{font:700 18px/1 var(--en);letter-spacing:.14em;color:var(--accent)}
 .complete span{font:600 12px/1 var(--en);letter-spacing:.2em;color:var(--ink);margin-top:6px}
 .chord.done .complete{animation:cmp 1s ease-out forwards}
@@ -91,7 +91,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .pad.trapOn .led{background:var(--bad);box-shadow:0 0 8px var(--bad)}
 .well{position:absolute;left:11%;right:11%;bottom:12%;height:26%;border-radius:50%;
   background:radial-gradient(ellipse 70% 60% at 50% 38%,#030208 40%,#0d0a1d 75%,#1b1535 100%);
-  box-shadow:0 0 0 2px #3b2f6a,0 0 14px 1px #8960e855,inset 0 6px 10px #000;transition:box-shadow .2s}
+  box-shadow:0 0 0 2px #3b2f6a,0 0 14px 1px #8B5CF655,inset 0 6px 10px #000;transition:box-shadow .2s}
 .stage{position:absolute;left:0;right:0;top:0;bottom:25%;overflow:hidden;pointer-events:none;z-index:2}
 .char{position:absolute;left:50%;bottom:0;width:63%;transform:translate(-50%,110%);will-change:transform}
 .char svg{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 6px #0009)}
@@ -100,10 +100,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .pad.hit .char{transform:translate(-50%,-2%);animation:shake .24s}
 @keyframes shake{0%,100%{rotate:0}25%{rotate:-10deg}75%{rotate:10deg}}
 .lip{position:absolute;left:11%;right:11%;bottom:12%;height:13%;border-radius:0 0 50% 50%/0 0 100% 100%;z-index:3;pointer-events:none;
-  background:radial-gradient(ellipse 80% 120% at 50% 0%,#07050f 30%,#1b1535 100%);box-shadow:0 2px 0 #4a3a85,0 6px 12px -4px #8960e866}
-.pad.on .well{box-shadow:0 0 0 2px #6b55b8,0 0 18px 2px #8960e888,inset 0 6px 10px #000}
-.pad.trapOn .well{box-shadow:0 0 0 2px #8a2a3e,0 0 18px 2px #ff526d66,inset 0 6px 10px #000}
-.pad.trapOn .lip{box-shadow:0 2px 0 #8a2a3e,0 6px 12px -4px #ff526d55}
+  background:radial-gradient(ellipse 80% 120% at 50% 0%,#07050f 30%,#1b1535 100%);box-shadow:0 2px 0 #4a3a85,0 6px 12px -4px #8B5CF666}
+.pad.on .well{box-shadow:0 0 0 2px #6b55b8,0 0 18px 2px #8B5CF688,inset 0 6px 10px #000}
+.pad.trapOn .well{box-shadow:0 0 0 2px #8a2a3e,0 0 18px 2px #F8717166,inset 0 6px 10px #000}
+.pad.trapOn .lip{box-shadow:0 2px 0 #8a2a3e,0 6px 12px -4px #F8717155}
 /* 함정 애니메이션 */
 .warn{animation:warn .6s ease-in-out infinite alternate}
 @keyframes warn{to{opacity:.35}}
@@ -121,24 +121,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .pt{position:absolute;left:50%;top:45%;width:12px;height:14px;pointer-events:none;z-index:5;animation:pt .8s ease-out forwards}
 @keyframes pt{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 .pad.bad{animation:padbad .4s}
-@keyframes padbad{30%{box-shadow:inset 0 0 0 2px var(--bad),0 0 24px #ff526d88}}
+@keyframes padbad{30%{box-shadow:inset 0 0 0 2px var(--bad),0 0 24px #F8717188}}
 .pad.empty{animation:padempty .25s}
 @keyframes padempty{40%{box-shadow:inset 0 0 0 1px #6b55b8}}
 .pad.glitchFx{animation:glfx .42s steps(2)}
 @keyframes glfx{0%{filter:none}20%{filter:hue-rotate(80deg) saturate(2);transform:translateX(-3px);clip-path:inset(10% 0 40% 0)}40%{transform:translateX(4px);clip-path:inset(50% 0 5% 0)}60%{filter:invert(.15);transform:none;clip-path:none}100%{filter:none}}
 .app.shake{animation:appshake .3s}
 @keyframes appshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.flashRed{position:fixed;inset:0;pointer-events:none;z-index:15;background:radial-gradient(circle at 50% 60%,transparent 40%,#ff526d38);opacity:0}
+.flashRed{position:fixed;inset:0;pointer-events:none;z-index:15;background:radial-gradient(circle at 50% 60%,transparent 40%,#F8717138);opacity:0}
 .flashRed.show{animation:fr .45s}
 @keyframes fr{20%{opacity:1}}
 .lvup{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:8;opacity:0}
-.lvup div{text-align:center;padding:14px 22px;border-radius:16px;background:#0D0C19cc;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid #3a3160}
+.lvup div{text-align:center;padding:14px 22px;border-radius:16px;background:#0B0D17cc;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid #3a3160}
 .lvup b{display:block;font:700 clamp(24px,7vw,32px)/1 var(--en);letter-spacing:.08em}
 .lvup small{display:block;font:600 11px/1 var(--en);letter-spacing:.3em;color:var(--accent);margin-top:8px}
 .lvup.show{animation:lvup 1s ease-out}
 @keyframes lvup{12%{opacity:1;transform:scale(1.04)}65%{opacity:1}100%{opacity:0}}
 .count{position:absolute;inset:0;display:grid;place-items:center;z-index:9;pointer-events:none}
-.count span{font:700 clamp(64px,22vw,96px)/1 var(--en);letter-spacing:-.04em;color:var(--ink);text-shadow:0 0 40px #8960e8;animation:cnt .7s ease-out}
+.count span{font:700 clamp(64px,22vw,96px)/1 var(--en);letter-spacing:-.04em;color:var(--ink);text-shadow:0 0 40px #8B5CF6;animation:cnt .7s ease-out}
 .count span.go{font-size:clamp(40px,13vw,58px);letter-spacing:.1em;color:var(--accent)}
 @keyframes cnt{from{transform:scale(1.6);opacity:0}30%{transform:scale(1);opacity:1}}
 .rules{font-size:11.5px;color:var(--sub);text-align:center;line-height:1.4}
@@ -146,7 +146,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 
 /* ---------- 오버레이 ---------- */
 .screen{position:fixed;inset:0;z-index:20;display:flex;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);
-  background:radial-gradient(100% 55% at 50% 0%,#2a1f55,transparent 72%),#0D0C19;overflow-y:auto;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
+  background:radial-gradient(100% 55% at 50% 0%,#2a1f55,transparent 72%),#0B0D17;overflow-y:auto;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
 .screen[hidden]{display:none}
 .screen .mute{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;z-index:2}
 .screen .logo{position:absolute;top:calc(env(safe-area-inset-top) + 20px);left:20px}
@@ -154,28 +154,28 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .subslogan,.slogan,.philo{word-break:keep-all}
 .kicker{font:600 11px/1 var(--en);letter-spacing:.28em;color:var(--accent)}
 .h1{font:700 clamp(30px,9vw,40px)/.98 var(--en);letter-spacing:-.035em;margin:10px 0 0}
-.h1 em{font-style:normal;background:linear-gradient(90deg,#9b77f0,#C6B5FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.h1 em{font-style:normal;background:linear-gradient(90deg,#9b77f0,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent}
 .slogan{font:700 clamp(19px,5.6vw,23px)/1.3 var(--ko);margin-top:2px}
 .subslogan{color:var(--sub);font-size:14px;margin-top:4px}
 .hero{position:relative;width:clamp(76px,22vw,104px);margin:8px auto 4px}
-.hero::before{content:"";position:absolute;left:10%;right:10%;bottom:-4px;height:16px;border-radius:50%;background:radial-gradient(#8960e866,transparent 70%)}
+.hero::before{content:"";position:absolute;left:10%;right:10%;bottom:-4px;height:16px;border-radius:50%;background:radial-gradient(#8B5CF666,transparent 70%)}
 .rulesList{list-style:none;margin:10px auto 0;display:grid;gap:5px;text-align:left}
 .rulesList li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 14px;font-size:13.5px}
 .rulesList li.desc{display:block;text-align:center;background:transparent;border-color:transparent;padding:2px 0;word-break:keep-all;color:var(--ink)}
 .rulesList b{font:700 15px/1.3 var(--en);white-space:nowrap}
 .rulesList .pos{color:var(--accent)}.rulesList .neg{color:var(--bad)}
-.rulesList li.gift{background:linear-gradient(135deg,#2d2454,#1B182C);border-color:#4a3d85}
+.rulesList li.gift{background:linear-gradient(135deg,#2d2454,#1C2033);border-color:#4a3d85}
 .philo{font-size:12px;color:var(--sub);margin-top:14px}
 .cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 34px;border-radius:999px;
   font:700 15px/1 var(--en);letter-spacing:.16em;color:#fff;background:linear-gradient(180deg,#9b77f0,#7448dc);text-decoration:none;
-  box-shadow:0 12px 30px -10px #8960e8aa,inset 0 1px 0 #ffffff40;transition:transform .1s}
+  box-shadow:0 12px 30px -10px #8B5CF6aa,inset 0 1px 0 #ffffff40;transition:transform .1s}
 .cta.ko{font-family:var(--ko);letter-spacing:0}
 .cta:active{transform:translateY(1px) scale(.99)}
 .ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 20px;border-radius:999px;border:1px solid #3a3160;
   font:600 14px/1 var(--ko);color:var(--ink);background:#ffffff08;text-decoration:none}
 .score-big{font:700 72px/1 var(--en);letter-spacing:-.045em;margin:6px 0 0}
 .lead{color:var(--sub);font-size:14px}
-.newrec{display:inline-block;margin-top:10px;font:700 12px/1 var(--en);letter-spacing:.24em;color:#0D0C19;background:var(--accent);padding:7px 12px;border-radius:99px;animation:cpulse 1.2s infinite}
+.newrec{display:inline-block;margin-top:10px;font:700 12px/1 var(--en);letter-spacing:.24em;color:#0B0D17;background:var(--accent);padding:7px 12px;border-radius:99px;animation:cpulse 1.2s infinite}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;text-align:left}
 .stats span{display:block;font:600 10px/1.3 var(--en);letter-spacing:.14em;color:var(--sub)}
@@ -195,7 +195,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .card .virtual{font:700 11px/1 var(--ko);padding:5px 8px;border-radius:6px;background:#00000026;white-space:nowrap;position:relative;z-index:1}
 .card.silver{background:linear-gradient(135deg,#f4f5f9 0%,#b9bcc8 35%,#eceef3 55%,#8f93a3 100%);color:#22232b}
 .card.gold{background:linear-gradient(135deg,#f6e6c3 0%,#cfae76 35%,#f1ddb2 55%,#a07c45 100%);color:#2e2210}
-.card.platinum{background:radial-gradient(120% 90% at 0% 0%,#e9e6f5 0%,transparent 45%),linear-gradient(135deg,#3a237f 0%,#5e3fc0 40%,#2a1a5e 70%,#c9c3dd 140%);color:#F4F0FF}
+.card.platinum{background:radial-gradient(120% 90% at 0% 0%,#e9e6f5 0%,transparent 45%),linear-gradient(135deg,#3a237f 0%,#5e3fc0 40%,#2a1a5e 70%,#c9c3dd 140%);color:#F5F5FA}
 .card.platinum .virtual{background:#ffffff22}
 .try{margin:4px 0 12px;border-radius:18px;padding:16px 18px;text-align:left;background:var(--card);border:1px solid var(--line)}
 .try .tag{font:700 12px/1 var(--en);letter-spacing:.24em;color:var(--accent)}
@@ -213,11 +213,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .lb .st.err{color:var(--bad)}
 .lb ol{list-style:none;margin-top:10px;display:grid;gap:4px}
 .lb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#ffffff06;font-size:14px}
-.lb li.me{background:#8960e826;box-shadow:inset 0 0 0 1px #8960e866}
+.lb li.me{background:#8B5CF626;box-shadow:inset 0 0 0 1px #8B5CF666}
 .lb li .nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb li .sc{font:700 15px/1 var(--en);font-variant-numeric:tabular-nums}
 .lb li .ch{font:500 11px/1 var(--en);color:var(--sub);white-space:nowrap}
-.medal{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--en);background:#2c2742;color:var(--sub)}
+.medal{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--en);background:#292D40;color:var(--sub)}
 .medal.m1{background:linear-gradient(135deg,#fff1c1,#d4a93f);color:#3a2a05;box-shadow:0 0 10px #d4a93f66}
 .medal.m2{background:linear-gradient(135deg,#f3f4f8,#9aa0b0);color:#22232b}
 .medal.m3{background:linear-gradient(135deg,#f4c9a3,#a8653a);color:#2e1508}
@@ -233,19 +233,19 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 </head>
 <body>
 <svg class="deco" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M0 120 Q25 60 50 120 T100 120 T150 120 T200 120 T250 120 T300 120 T350 120 T400 120" fill="none" stroke="#8960E8" stroke-width=".8"/>
-  <path d="M0 145 Q20 115 40 145 T80 145 T120 145 T160 145 T200 145 T240 145 T280 145 T320 145 T360 145 T400 145" fill="none" stroke="#C6B5FF" stroke-width=".5" opacity=".6"/>
+  <path d="M0 120 Q25 60 50 120 T100 120 T150 120 T200 120 T250 120 T300 120 T350 120 T400 120" fill="none" stroke="#8B5CF6" stroke-width=".8"/>
+  <path d="M0 145 Q20 115 40 145 T80 145 T120 145 T160 145 T200 145 T240 145 T280 145 T320 145 T360 145 T400 145" fill="none" stroke="#A78BFA" stroke-width=".5" opacity=".6"/>
 </svg>
 
 <div class="app" id="app">
   <header class="top">
     <div class="logo" aria-label="멜로MR">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1B182C" stroke="#2C2742"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8960E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1C2033" stroke="#292D40"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span><span class="ko">멜로</span><b>MR</b></span>
     </div>
     <button class="mute" data-mute aria-label="음소거 전환">
-      <svg class="on" viewBox="0 0 24 24" fill="none" stroke="#C6B5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-      <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#A7A3BA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      <svg class="on" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#9296AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
     </button>
   </header>
   <div class="title">CHORD CHALLENGE</div>
@@ -257,7 +257,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   <div class="prog" id="progBox"><i id="prog"></i></div>
 
   <section class="chord" id="chordBox" aria-live="polite">
-    <svg class="wave" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path id="wavePath" d="M0 40 H300" fill="none" stroke="#8960E8" stroke-width="1.5"/></svg>
+    <svg class="wave" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path id="wavePath" d="M0 40 H300" fill="none" stroke="#8B5CF6" stroke-width="1.5"/></svg>
     <div class="info">
       <div class="k">CURRENT CHORD</div>
       <div class="nm" id="chordName">C Major</div>
@@ -283,12 +283,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <!-- 인트로 -->
 <section class="screen" id="intro">
   <div class="logo" aria-label="멜로MR">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1B182C" stroke="#2C2742"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8960E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1C2033" stroke="#292D40"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span><span class="ko">멜로</span><b>MR</b></span>
   </div>
   <button class="mute" data-mute aria-label="음소거 전환">
-    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="#C6B5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#A7A3BA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#9296AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
   </button>
   <div class="panel">
     <div class="kicker">MELO MR</div>
@@ -311,12 +311,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <!-- 결과 -->
 <section class="screen" id="result" hidden>
   <div class="logo" aria-label="멜로MR">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1B182C" stroke="#2C2742"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8960E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1C2033" stroke="#292D40"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span><span class="ko">멜로</span><b>MR</b></span>
   </div>
   <button class="mute" data-mute aria-label="음소거 전환">
-    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="#C6B5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#A7A3BA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#9296AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
   </button>
   <div class="panel" id="resultBody"></div>
 </section>
@@ -470,16 +470,16 @@ function melo(n = null) {
     <linearGradient id="h${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3658"/><stop offset="1" stop-color="#15121e"/></linearGradient>
   </defs>
   <g transform="translate(64 2) rotate(14)">
-    <rect x="9.5" y="0" width="3.2" height="21" rx="1.6" fill="#C6B5FF"/>
-    <path d="M12.7 0q10 4 7 13q0-6-7-7z" fill="#C6B5FF"/>
-    <ellipse cx="6.4" cy="21" rx="6.6" ry="4.9" transform="rotate(-20 6.4 21)" fill="#C6B5FF"/>
+    <rect x="9.5" y="0" width="3.2" height="21" rx="1.6" fill="#A78BFA"/>
+    <path d="M12.7 0q10 4 7 13q0-6-7-7z" fill="#A78BFA"/>
+    <ellipse cx="6.4" cy="21" rx="6.6" ry="4.9" transform="rotate(-20 6.4 21)" fill="#A78BFA"/>
   </g>
   <ellipse cx="60" cy="84" rx="45" ry="50" fill="url(#b${i})"/>
   <ellipse cx="42" cy="54" rx="13" ry="7" fill="#fff" opacity=".32" transform="rotate(-28 42 54)"/>
   <path d="M17 66 A43 43 0 0 1 103 66" fill="none" stroke="url(#h${i})" stroke-width="8" stroke-linecap="round"/>
   <path d="M23 60 A38 38 0 0 1 97 60" fill="none" stroke="#ffffff26" stroke-width="1.4"/>
-  <rect x="6" y="56" width="18" height="30" rx="9" fill="url(#h${i})"/><rect x="10.5" y="61" width="6" height="20" rx="3" fill="#8960E8"/>
-  <rect x="96" y="56" width="18" height="30" rx="9" fill="url(#h${i})"/><rect x="103.5" y="61" width="6" height="20" rx="3" fill="#8960E8"/>
+  <rect x="6" y="56" width="18" height="30" rx="9" fill="url(#h${i})"/><rect x="10.5" y="61" width="6" height="20" rx="3" fill="#8B5CF6"/>
+  <rect x="96" y="56" width="18" height="30" rx="9" fill="url(#h${i})"/><rect x="103.5" y="61" width="6" height="20" rx="3" fill="#8B5CF6"/>
   <ellipse cx="48" cy="66" rx="4.4" ry="5.6" fill="#1a1230"/><ellipse cx="72" cy="66" rx="4.4" ry="5.6" fill="#1a1230"/>
   <circle cx="49.5" cy="63.8" r="1.5" fill="#fff"/><circle cx="73.5" cy="63.8" r="1.5" fill="#fff"/>
   <path d="M55 75 q5 4 10 0" fill="none" stroke="#1a1230" stroke-width="2.2" stroke-linecap="round"/>
@@ -494,14 +494,14 @@ function noiseSVG() {
   const i = uid++;
   return `<svg viewBox="0 0 120 140" aria-hidden="true"><defs>
     <radialGradient id="m${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#77708a"/><stop offset=".45" stop-color="#2c2836"/><stop offset="1" stop-color="#0b0911"/></radialGradient>
-    <radialGradient id="r${i}"><stop offset="0" stop-color="#FF526D" stop-opacity=".6"/><stop offset="1" stop-color="#FF526D" stop-opacity="0"/></radialGradient></defs>
+    <radialGradient id="r${i}"><stop offset="0" stop-color="#F87171" stop-opacity=".6"/><stop offset="1" stop-color="#F87171" stop-opacity="0"/></radialGradient></defs>
   <circle cx="60" cy="88" r="58" fill="url(#r${i})" class="warn"/>
   <path d="M76 34 q10 -16 24 -14" fill="none" stroke="#8a7f6a" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="100" cy="20" r="6" fill="#FF526D" class="spark"/><circle cx="100" cy="20" r="2.4" fill="#ffd2d9"/>
+  <circle cx="100" cy="20" r="6" fill="#F87171" class="spark"/><circle cx="100" cy="20" r="2.4" fill="#ffd2d9"/>
   <rect x="63" y="31" width="18" height="12" rx="3" fill="#3a3445" transform="rotate(28 72 37)"/>
   <circle cx="60" cy="88" r="44" fill="url(#m${i})" stroke="#4a4458" stroke-width="1.5"/>
   <ellipse cx="44" cy="66" rx="12" ry="6" fill="#fff" opacity=".2" transform="rotate(-30 44 66)"/>
-  <path d="M26 90 h9 l4 -10 5 20 5 -27 5 31 5 -23 5 15 4 -7 h11" fill="none" stroke="#FF526D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 90 h9 l4 -10 5 20 5 -27 5 31 5 -23 5 15 4 -7 h11" fill="none" stroke="#F87171" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="60" y="117" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="9" letter-spacing="2.5" fill="#ff8a9c">NOISE</text>
 </svg>`;
 }
@@ -511,7 +511,7 @@ function brokenSVG() {
   return `<svg viewBox="0 0 120 140" aria-hidden="true"><defs>
     <linearGradient id="k${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d6680"/><stop offset=".5" stop-color="#2b2735"/><stop offset="1" stop-color="#121018"/></linearGradient>
     <filter id="g${i}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
-    <radialGradient id="rg${i}"><stop offset="0" stop-color="#FF526D" stop-opacity=".45"/><stop offset="1" stop-color="#FF526D" stop-opacity="0"/></radialGradient></defs>
+    <radialGradient id="rg${i}"><stop offset="0" stop-color="#F87171" stop-opacity=".45"/><stop offset="1" stop-color="#F87171" stop-opacity="0"/></radialGradient></defs>
   <ellipse cx="58" cy="80" rx="54" ry="56" fill="url(#rg${i})" class="crackglow"/>
   <rect x="70" y="10" width="10" height="84" rx="3" fill="url(#k${i})" stroke="#4a4458"/>
   <path d="M80 10 q30 10 22 42 q-2 -20 -22 -24z" fill="url(#k${i})" stroke="#4a4458"/>
@@ -519,7 +519,7 @@ function brokenSVG() {
   <ellipse cx="40" cy="84" rx="9" ry="4.5" transform="rotate(-30 40 84)" fill="#fff" opacity=".18"/>
   <polygon points="72,56 80,52 80,62" fill="#0d0a12"/><polygon points="24,100 32,108 22,110" fill="#0d0a12"/>
   <g class="crackglow">
-    <path d="M28 86 l12 4 6 -8 9 10 8 -6 10 6 M60 92 l-4 12 6 6 M75 24 l-4 14 6 8 -5 12 4 10 M88 18 l6 10" fill="none" stroke="#FF526D" stroke-width="6" filter="url(#g${i})"/>
+    <path d="M28 86 l12 4 6 -8 9 10 8 -6 10 6 M60 92 l-4 12 6 6 M75 24 l-4 14 6 8 -5 12 4 10 M88 18 l6 10" fill="none" stroke="#F87171" stroke-width="6" filter="url(#g${i})"/>
     <path d="M28 86 l12 4 6 -8 9 10 8 -6 10 6 M60 92 l-4 12 6 6 M75 24 l-4 14 6 8 -5 12 4 10 M88 18 l6 10" fill="none" stroke="#ffc2cc" stroke-width="1.8" stroke-linejoin="bevel"/>
   </g>
   <polygon points="96,58 104,54 102,64" fill="#3a3445"/><polygon points="16,76 22,72 21,80" fill="#3a3445"/>
@@ -532,16 +532,16 @@ function glitchSVG() {
   return `<svg viewBox="0 0 120 140" aria-hidden="true"><defs>
     <linearGradient id="q${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f5c"/><stop offset="1" stop-color="#140a22"/></linearGradient>
     <clipPath id="c${i}"><rect x="16" y="46" width="88" height="94" rx="12"/></clipPath></defs>
-  <rect x="16" y="46" width="88" height="94" rx="12" fill="url(#q${i})" stroke="#FF526D" stroke-width="2"/>
+  <rect x="16" y="46" width="88" height="94" rx="12" fill="url(#q${i})" stroke="#F87171" stroke-width="2"/>
   <g clip-path="url(#c${i})">
-    <g class="gl1"><path d="M16 78 h10 l5 -16 6 30 5 -22 4 10 h8 l4 -18 6 32 5 -20 h6 l5 12 h16" fill="none" stroke="#FF526D" stroke-width="3" stroke-linejoin="bevel"/></g>
-    <g class="gl2" opacity=".75"><path d="M16 81 h10 l5 -16 6 30 5 -22 4 10 h8 l4 -18 6 32 5 -20 h6 l5 12 h16" fill="none" stroke="#8960E8" stroke-width="3" stroke-linejoin="bevel"/></g>
-    <rect class="gl1" x="16" y="56" width="44" height="6" fill="#FF526D" opacity=".45"/>
-    <rect class="gl2" x="58" y="94" width="46" height="5" fill="#8960E8" opacity=".6"/>
-    <rect class="gl1" x="30" y="104" width="22" height="4" fill="#ff8a9c" opacity=".5"/><rect class="gl2" x="20" y="68" width="30" height="3" fill="#8960E8" opacity=".7"/>
+    <g class="gl1"><path d="M16 78 h10 l5 -16 6 30 5 -22 4 10 h8 l4 -18 6 32 5 -20 h6 l5 12 h16" fill="none" stroke="#F87171" stroke-width="3" stroke-linejoin="bevel"/></g>
+    <g class="gl2" opacity=".75"><path d="M16 81 h10 l5 -16 6 30 5 -22 4 10 h8 l4 -18 6 32 5 -20 h6 l5 12 h16" fill="none" stroke="#8B5CF6" stroke-width="3" stroke-linejoin="bevel"/></g>
+    <rect class="gl1" x="16" y="56" width="44" height="6" fill="#F87171" opacity=".45"/>
+    <rect class="gl2" x="58" y="94" width="46" height="5" fill="#8B5CF6" opacity=".6"/>
+    <rect class="gl1" x="30" y="104" width="22" height="4" fill="#ff8a9c" opacity=".5"/><rect class="gl2" x="20" y="68" width="30" height="3" fill="#8B5CF6" opacity=".7"/>
   </g>
-  <rect x="20" y="34" width="10" height="8" fill="#FF526D"/><rect x="34" y="28" width="8" height="8" fill="#8960E8"/><rect x="88" y="32" width="12" height="9" fill="#FF526D" opacity=".8"/>
-  <rect x="104" y="96" width="9" height="8" fill="#8960E8"/><rect x="8" y="88" width="8" height="8" fill="#FF526D" opacity=".7"/>
+  <rect x="20" y="34" width="10" height="8" fill="#F87171"/><rect x="34" y="28" width="8" height="8" fill="#8B5CF6"/><rect x="88" y="32" width="12" height="9" fill="#F87171" opacity=".8"/>
+  <rect x="104" y="96" width="9" height="8" fill="#8B5CF6"/><rect x="8" y="88" width="8" height="8" fill="#F87171" opacity=".7"/>
   <text x="60" y="124" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="9" letter-spacing="2.5" fill="#ff8a9c">GLITCH</text>
 </svg>`;
 }
@@ -708,7 +708,7 @@ function onPad(i) {
     S.score = Math.max(0, S.score - TRAP_PENALTY);
     resetCombo();
     AU.sfx(k);
-    floatText(p, `−${TRAP_PENALTY}`, '#FF526D');
+    floatText(p, `−${TRAP_PENALTY}`, '#F87171');
     trapFx(p, k);
   } else if (S.chord.notes.includes(k) && !S.found.has(k)) {  // 정답
     S.good++; S.combo++;
@@ -717,17 +717,17 @@ function onPad(i) {
     S.score += gain;
     S.found.add(k);
     AU.piano(NOTES[k].f);
-    floatText(p, `+${gain}`, '#C6B5FF');
-    particles(p, '#C6B5FF', 5);
+    floatText(p, `+${gain}`, '#A78BFA');
+    particles(p, '#A78BFA', 5);
     renderSlots();
     if (S.combo >= 3) comboFx(p); else flash($('comboBox'), 'pulse');
     if (S.found.size === 3) completeChord();
   } else if (S.found.has(k)) {                              // 이미 맞힌 구성음: 중복 점수 없음
-    floatText(p, '이미 찾은 음', '#A7A3BA', true);
+    floatText(p, '이미 찾은 음', '#9296AC', true);
   } else {                                                  // 일반 오답: 점수 변화 없음, 콤보 초기화, 슬롯 유지
     resetCombo();
     AU.sfx('wrong');
-    floatText(p, '✕', '#A7A3BA');
+    floatText(p, '✕', '#9296AC');
     flash(p.el, 'bad');
   }
   renderHud();
@@ -757,8 +757,8 @@ function comboFx(p) {
 }
 function trapFx(p, k) {
   flash(p.el, 'bad'); flash($('app'), 'shake'); flash($('flashRed'), 'show');
-  if (k === 'noise') { particles(p, '#FF526D', 10, true); particles(p, '#ffb066', 4, true); }   // 짧은 폭발
-  if (k === 'broken') { particles(p, '#7a7390', 8, true); particles(p, '#FF526D', 3, true); }   // 파편
+  if (k === 'noise') { particles(p, '#F87171', 10, true); particles(p, '#ffb066', 4, true); }   // 짧은 폭발
+  if (k === 'broken') { particles(p, '#7a7390', 8, true); particles(p, '#F87171', 3, true); }   // 파편
   if (k === 'glitch') flash(p.el, 'glitchFx');                                                    // 디지털 왜곡
   try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
 }

@@ -5,7 +5,9 @@ AI 음악 코칭 플랫폼 MeloMR 2.0의 진행 상황, 기술 결정, 수정 �
 
 - 개발 브랜치: `melomr-v2` (`main`은 승인 후 병합할 때만 바뀜)
 - 공개 주소(유지): `https://fulllove5634.github.io/my-homepage/`
-- 2.0 앱 예정 주소: `https://fulllove5634.github.io/my-homepage/studio/`
+- 2.0 앱 주소: 위 공개 주소 그대로 (`index.html`이 2.0 앱, 화면 이동은 `#/studio` 같은 해시 주소)
+- 이전 홈페이지: `https://fulllove5634.github.io/my-homepage/classic.html`
+- 게임: `https://fulllove5634.github.io/my-homepage/chord-challenge/` (주소 유지, QR코드 그대로 사용)
 
 ---
 
@@ -13,15 +15,52 @@ AI 음악 코칭 플랫폼 MeloMR 2.0의 진행 상황, 기술 결정, 수정 �
 
 | 날짜 | 결정 | 이유 |
 |---|---|---|
-| 2026-12-13 | **방식 C 채택**: 기존 사이트와 주소는 보존하고, 2.0 앱은 `app/`(소스) → `studio/`(배포)로 따로 구축 | 기존 `index.html`은 163KB 단일 파일이라 음원 분석·모델·테스트를 붙이기 어려움. 전면 재작성은 기존 주소·영상·게임을 깨뜨릴 위험이 있음 |
-| 2026-12-13 | 기존 음악 이론 함수(`analyze`, `suggestions`, `difficulty`, `detectKey`, `parseProgression`)는 2.0 분석 모듈로 옮겨 테스트와 함께 재사용 | 이미 정확하게 작동하는 규칙 기반 코드 |
-| 2026-12-13 | 배포는 GitHub Actions 자동 배포 | 사용자 결정. Pages 설정의 Source 값은 실제 워크플로를 추가하기 전에 다시 확인 필요 (아래 남은 문제 참고) |
-| 2026-12-13 | 딥 네이비 + 바이올렛 디자인을 2.0 앱과 기존 홈페이지 모두에 적용 | 사용자 결정. 홈페이지 주소와 기존 콘텐츠는 유지 |
-| 2026-12-13 | 상용 서비스에 넣을 라이브러리는 라이선스를 확인 (AGPL인 Essentia.js는 피함, MAESTRO 데이터는 평가용으로만) | 상용 출시 목표 |
+| 2026-12-13 | **방식 C 채택**: 기존 파일과 주소는 보존하고 2.0 앱 구조를 따로 구축 | 기존 `index.html`은 163KB 단일 파일이라 음원 분석·모델·테스트를 붙이기 어려움. 전면 재작성은 기존 주소·영상·게임을 깨뜨릴 위험 |
+| 2026-12-13 | 기존 음악 이론 함수(`analyze`, `suggestions`, `difficulty`, `detectKey`, `parseProgression`)를 2.0 모듈로 옮겨 재사용 | 이미 정확하게 작동하는 규칙 기반 코드 |
+| 2026-12-13 | 배포는 GitHub Actions (사용자가 Pages Source를 GitHub Actions로 변경함) | 사용자 결정 |
+| 2026-12-13 | 딥 네이비 + 바이올렛 디자인을 홈페이지에도 적용 | 사용자 결정 |
+| 2026-12-13 | 상용 라이브러리 라이선스 확인 원칙 (AGPL Essentia.js 회피, MAESTRO는 평가용만) | 상용 출시 목표 |
+| 2026-12-13 (STEP 01) | **STEP 00 계획 수정**: `app/`(소스) → `studio/`(빌드) 대신, 저장소 루트의 `index.html`을 2.0 앱으로 바꾸고 코드는 `assets/`에 둠 | 사용자가 "홈페이지도 바꾸자"로 결정 → 2.0 앱이 곧 홈페이지. STEP 01 요구사항의 "불필요한 프레임워크 지양 · 서버 없이 GitHub Pages에서 실행"에 맞춰 빌드 과정을 없앰 |
+| 2026-12-13 (STEP 01) | 프레임워크 없이 **표준 JavaScript 모듈(ES Modules)** + 화면별 파일 분리 | 빌드 없이 GitHub Pages에서 바로 실행. 오래된 브라우저는 `nomodule` 안내 문구로 대체 |
+| 2026-12-13 (STEP 01) | **해시 라우팅** (`index.html#/analysis`) | GitHub Pages는 서버 라우팅이 없어 `/analysis` 같은 주소는 새로고침 시 404. 해시 방식은 새로고침 · 직접 접속 모두 안전 |
+| 2026-12-13 (STEP 01) | 기존 홈페이지는 **`classic.html`로 원본 그대로 복사** (바이트 단위 동일) | 기존 코드 진행 데모 · 요금제 데모 · 3개 국어를 손대지 않고 보존. 상대 경로가 같아 모든 링크가 그대로 작동 |
+| 2026-12-13 (STEP 01) | 플레이어는 "음원 규격"(이름 · 형식 · 길이 · `start(ctx, dest, offset)`)을 받는 구조 | STEP 02의 MP3 · WAV · MIDI 엔진을 같은 규격으로 연결하면 플레이어 UI를 고치지 않아도 됨 |
+| 2026-12-13 (STEP 01) | 모든 표시값에 출처 배지: 이용 가능 / 기호 기반 / 추정값 / 합성음 / 개발 예정 · STEP nn | "실제 분석값 · 추정값 · 예시 데이터 구분" 원칙 |
+| 2026-12-13 (STEP 01) | 2.0 저장 키는 `melomr2.` 접두사 | 이전 홈페이지(`melomr_`)와 게임(`melomr.`) 데이터와 충돌 방지 |
+| 2026-12-13 (STEP 01) | 주 버튼 바탕은 `#7C4DEB`, 작은 보조 글자는 `#8388A0` (지정 팔레트에서 한 단계 조정) | 지정값 `#8B5CF6` 위 흰 글자는 대비 4.2:1, `#6E7288`급 회색은 3.7:1로 웹 접근성 기준(4.5:1) 미달. 강조선 · 활성 메뉴 등에는 `#8B5CF6`을 그대로 사용 |
+| 2026-12-13 (STEP 01) | 언어는 한국어만 (2.0) | 3개 국어 사전을 2.0 구조로 다시 만드는 작업은 정식 출시 전에 진행. 이전 홈페이지는 3개 국어 유지 |
+| 2026-12-13 (STEP 01) | 브랜드 영상은 `preload="none"` (자동 재생 안 함) | 19.7MB 영상을 모바일에서 자동으로 내려받지 않도록 (STEP 00 문제점) |
 
 ## 보존 대상 (경로 변경 금지)
 
-`index.html`(주소), `chord-challenge/`, `tour.html`, `promo.html`, `MeloMR_showreel.mp4`, `MeloMR_poster.jpg`, `studio.jpg`, `PretendardVariable.subset.woff2`, `InterNum.woff2`
+`index.html`(주소), `classic.html`, `chord-challenge/`, `tour.html`, `promo.html`, `MeloMR_showreel.mp4`, `MeloMR_poster.jpg`, `studio.jpg`, `PretendardVariable.subset.woff2`, `InterNum.woff2`
+
+## 코드 구조 (STEP 01 기준)
+
+```
+index.html                    2.0 앱 셸 (헤더 · 사이드바 · 작업 공간 · 패널 · 플레이어 · 하단 탭)
+assets/
+  favicon.svg
+  css/
+    tokens.css                색 · 글꼴 · 크기 토큰, 기본 스타일, 접근성
+    layout.css                PC 3열 / 태블릿 패널 드로어 / 모바일 사이드바 드로어 + 하단 탭
+    components.css            버튼 · 배지 · 입력 · 패널 · 빈 상태 · 플레이어 · 토스트
+    views.css                 화면별 스타일
+  js/
+    main.js                   시작점 · 해시 라우터 · 드로어 · 헤더 · 패널 제어
+    routes.js                 메뉴와 화면 목록 (새 화면은 여기에 한 줄 추가)
+    store.js                  설정(localStorage) · 현재 작업(메모리) · 이벤트
+    features.js               기능별 구현 현황 (단계 완료 시 갱신)
+    icons.js                  SVG 아이콘 (Lucide 규칙: 24px, 선 2)
+    ui.js                     공통 도우미 (배지, 빈 상태, 시간 형식, 토스트)
+    player/player.js          하단 플레이어 엔진 + UI
+    player/synth-source.js    코드 진행 합성음 음원 (음원 규격 예시)
+    theory/chords.js          코드 진행 분석 규칙 (기존 홈페이지에서 이식)
+    views/*.js                화면 12개 + 404
+.github/workflows/pages.yml   main 반영 시 GitHub Pages 배포
+```
+
+STEP 02 이후 추가 예정 위치: `assets/js/audio/`(디코딩 · 파형 · MIDI), `assets/js/analysis/`(BPM · 조성 · 채보, Web Worker), `assets/js/arrange/`, `assets/js/coach/`, `assets/js/practice/`, `assets/js/storage/`(IndexedDB), `tests/`.
 
 ---
 
@@ -30,7 +69,7 @@ AI 음악 코칭 플랫폼 MeloMR 2.0의 진행 상황, 기술 결정, 수정 �
 | 단계 | 상태 |
 |---|---|
 | STEP 00 기존 프로젝트 분석 및 개발 계획 | 완료 (2026-12-13) |
-| STEP 01 전체 UI·UX 리뉴얼 | 대기 (개발 명령 전) |
+| STEP 01 전체 UI·UX 리뉴얼 | 완료 · 사용자 검토 대기 (2026-12-13) |
 | STEP 02 실제 음원 업로드 및 재생 | 대기 |
 | STEP 03 음악 분석 엔진 | 대기 |
 | STEP 04 구간별 연주 난이도 분석 | 대기 |
@@ -45,19 +84,46 @@ AI 음악 코칭 플랫폼 MeloMR 2.0의 진행 상황, 기술 결정, 수정 �
 
 ## 수정 내역
 
+### 2026-12-13 — STEP 01 전체 UI·UX 리뉴얼
+- `index.html`을 2.0 앱 셸로 교체 (이전 내용은 `classic.html`에 원본 그대로 보존)
+- 새 파일: `assets/` 아래 CSS 4개, JS 9개 + 화면 13개, `favicon.svg`, `.github/workflows/pages.yml`
+- 화면: Home · Studio · Analysis · Arrange · AI Coach · Practice · Library · Challenge · Pricing · About · Settings · Help · 404
+- 실제로 작동하는 기능
+  - 메뉴 이동, 새로고침 · 직접 주소 접속, 패널 접기/펼치기(설정 저장), 모바일 메뉴 · 하단 탭 · 패널 시트
+  - 코드 진행 분석 (기존 기능 이식): 예시 3곡 · 직접 입력 · 조성 자동 추정/지정 · BPM · 피아노/기타 난이도 · 마디 선택 · 대리 코드 적용/되돌리기
+  - 하단 플레이어: 코드 진행 합성음 재생 · 일시정지 · 처음으로 · 위치 이동 · 반복 · 볼륨(저장) · 음소거 · 스페이스바
+  - Studio 파일 선택 · 끌어다 놓기: 형식(MP3 · WAV · MIDI) · 크기(100MB) 확인 후 파일 정보만 표시
+  - Library: 현재 세션에서 연 파일 표시 (저장되지 않음을 명시), 검색 · 정렬
+  - Challenge: 게임 최고 기록(이 기기) 표시, 게임 주소 연결
+  - Settings: 패널 기본 상태, 움직임 줄이기, 볼륨, 브라우저 지원 확인, 2.0 설정 초기화
+- 개발 예정으로 표시하고 비활성화한 기능: 음원 재생 · 파형 · 피아노롤(02), 음원 분석(03), 구간 난이도(04), 편곡(05), AI 코칭(06), 연습(07), 녹음(08), 계정 · 결제(09)
+- `chord-challenge/index.html`: 색상 8종만 2.0 팔레트로 교체 (게임 규칙 · 점수 · 코드는 변경 없음)
+
+### STEP 01 테스트 (로컬 웹 서버 + Playwright Chromium, 2026-12-13 실행)
+| 항목 | 결과 |
+|---|---|
+| 화면 12개 + 404 × 5가지 크기(1440 · 1280 · iPad 810 · iPhone 13 390 · 320px) 가로 넘침 | 넘침 0건 (1280px Analysis 입력줄 넘침 발견 → 컨테이너 쿼리로 수정 후 재검사 통과) |
+| 사이드바 12개 메뉴 클릭 이동 · 활성 표시 | 12/12 통과 |
+| 새로고침 · 직접 주소(`#/coach`) · 경로 아닌 해시(`#main`) | 통과 (경로 아닌 해시는 홈) |
+| 코드 진행 분석 | C G Am F… → I V vi IV…, Dm7 G7 Cmaj7 A7 → ii7 V7 Imaj7 V7/ii, 캐논 → D major, 잘못된 코드 오류 문구, 대리 코드 적용 · 되돌리기 통과 |
+| 플레이어 | 시작 시 비활성, 재생 1.3초 후 0:01 · 재생 중 마디 강조, 일시정지 유지, 10초 이동, 반복, 스페이스바, 볼륨 저장 통과 |
+| Studio | .txt 거부 문구, mp3 선택 후 헤더 상태 · 플레이어 이름 표시 · 재생 버튼 비활성 · 패널 파일 정보, 닫기 초기화 통과 |
+| 미구현 조작 비활성 | Arrange 15/15, Practice 6/6, Pricing 3/3, Coach '코칭 받기' 비활성 (입력창 · 예시 문장은 입력용으로 활성) |
+| 태블릿 패널 드로어 | 기본 닫힘, 열기, Esc 닫기, 배경 눌러 닫기, 마디 선택 시 열림 통과 |
+| 모바일 | 하단 탭 5개(높이 57px), 메뉴 드로어 열기 · 이동 후 닫힘, 재생, 패널 시트, 버튼 크기 40~44px 통과 |
+| 키보드 | 첫 Tab = 본문 건너뛰기, Enter로 본문 이동, 메뉴 Enter 이동 후 제목에 초점 통과 |
+| 색 대비 | 본문 17.8:1, 보조 글자 5.5~6.6:1, 작은 글자 4.6~5.3:1, 주 버튼 5.1:1 |
+| 영상 · 포스터 | 영상 HTTP 200 · 0.7초까지 실제 재생(1920×1080, 15초), 포스터 1920px 로드 |
+| 게임 | 시작 후 4.2초에 남은 시간 28.6, 패드 9개, 2.0 배경색 적용 |
+| 이전 홈페이지 | `classic.html` 원본과 동일(MD5), 재생 작동, tour · promo 200 |
+| 콘솔 오류 | 2.0 앱 0건. 게임의 Pretendard 외부 CDN은 테스트 환경 네트워크 차단으로 실패 (게임은 대체 글꼴로 정상 작동) |
+
+**실행하지 못한 테스트 (미검증)**: 실제 휴대폰 · 태블릿 기기, Safari · Firefox, 실제 GitHub Pages 배포(워크플로는 `main` 병합 후 실행됨), 화면 낭독기(스크린 리더), 실제 소리 청취
+
 ### 2026-12-13 — STEP 00 마무리
 - `melomr-v2` 브랜치 생성 (`main`의 `abe581f`에서 시작)
-- 중복 파일 9개 삭제 (사용자 승인). 앞의 8개는 원본과 내용이 완전히 같았고, `index - 복사본.html`은 브랜드 영상 섹션이 들어가기 전의 옛 버전 (git 기록에 남아 있어 복구 가능)
-  - `InterNum - 복사본.woff2`, `PretendardVariable.subset - 복사본.woff2`, `studio - 복사본.jpg`, `README - 복사본.md`, `tour - 복사본.html`, `promo - 복사본.html`, `promo.html - 복사본.html`, `promo.html.html`, `index - 복사본.html`
-- 남은 HTML 파일 중 삭제한 파일을 가리키는 링크가 없음을 확인함
-- 이 문서(`DEVELOPMENT.md`) 추가
-
-### STEP 00 분석 중 실행한 테스트
-- 홈페이지를 로컬 서버로 띄워 PC(1440px)와 iPhone 13 화면 크기에서 확인: 스크립트 오류 0건, 가로 스크롤 없음, 재생 버튼 작동
-- 파일 업로드 칸이 없음을 확인
-- 데모 로그인이 비밀번호를 확인하지 않음을 확인 (틀린 비밀번호로 로그인됨)
-- 공개 구매 코드 `MELO-PRO1-2026`으로 프로 요금제가 열림을 확인
-- 실행하지 못함: 공개 주소 접속, GitHub Pages 설정 조회 (작업 환경에서 접근이 막혀 있음)
+- 중복 파일 9개 삭제 (사용자 승인). 8개는 원본과 완전히 같았고, `index - 복사본.html`은 옛 버전 (git 기록에 남아 복구 가능)
+- 남은 HTML 파일 중 삭제한 파일을 가리키는 링크가 없음을 확인
 
 ---
 
@@ -65,10 +131,9 @@ AI 음악 코칭 플랫폼 MeloMR 2.0의 진행 상황, 기술 결정, 수정 �
 
 | 문제 | 처리 예정 |
 |---|---|
-| GitHub Pages Source가 "GitHub Actions"인지 "Deploy from a branch"인지 확인 필요. 저장소에 워크플로 파일이 아직 없음 | 배포 워크플로를 추가하기 전에 사용자 확인 |
-| 구매 코드가 공개 코드에 들어 있음, 데모 로그인이 비밀번호를 확인하지 않음, 요금제 상태를 브라우저에서 바꿀 수 있음 | STEP 09 (서버 측 검증) |
-| 규칙 기반 기능에 "AI" 표기, 합성 파형이 실제 음원처럼 보임 | STEP 01 표기 정정 |
-| 번역 사전이 세 번 덮어써지며 61개 문구 중복 | STEP 01 |
-| 19.7MB 영상 자동 재생 (모바일 데이터 부담) | STEP 01 |
-| README가 비어 있음 | STEP 01 |
-| 업로드 음원의 저작권 정책 (이용약관, 개인 연습용 한정) | STEP 09 이전 |
+| **배포 워크플로가 아직 `main`에 없음.** Pages Source를 GitHub Actions로 바꿨기 때문에, `melomr-v2`를 병합하기 전에 `main`에 다른 변경을 올리면 배포되지 않음 (현재 공개 사이트는 마지막 배포본 유지) | STEP 01 승인 후 병합 시 해결 |
+| 구매 코드 공개 · 데모 로그인 · 브라우저 요금제 상태 (classic.html) | 2.0 앱에서는 제거됨. classic.html은 보존 대상이라 원본 유지 → STEP 09에 정리 여부 결정 |
+| 영어 · 중국어 미지원 (2.0) | 정식 출시 전 |
+| 실제 기기 · 다른 브라우저 검증 | STEP 10 (사용자 기기 확인 요청) |
+| 업로드 음원 저작권 정책 (이용약관, 개인 연습용 한정) | STEP 09 이전 |
+| 게임 공동 순위표 Supabase 미연결 | 사용자 설정 필요 (게임 README 참고) |

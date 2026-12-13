@@ -1,0 +1,139 @@
+/* =========================================================
+   MeloMR 2.0 — 앱 시작점과 해시 라우터
+   주소 형식: index.html#/studio  (GitHub Pages에서 새로고침·직접 접속해도 404가 나지 않도록 해시 방식 사용)
+   ========================================================= */
+import { icon, hydrateIcons } from './icons.js';
+import { $, $$, esc } from './ui.js';
+import { bus, settings, setSetting, projectStatus, session } from './store.js';
+import { mountPlayer } from './player/player.js';
+import { ROUTES, GROUPS } from './routes.js';
+
+const app = $('#app'), main = $('#main'), panel = $('#panel'), scrim = $('#scrim');
+const mqTablet = matchMedia('(max-width:1199px)'), mqMobile = matchMedia('(max-width:767px)');
+let current = null, cleanup = null;
+
+/* ---------- 사이드바 · 하단 탭 ---------- */
+function buildNav() {
+  $('#sidebar').innerHTML = GROUPS.map(g => `
+    <div class="nav-group">
+      <h2>${g.label}</h2>
+      <ul>${ROUTES.filter(r => r.group === g.id).map(r => `
+        <li><a class="nav-link" href="#/${r.id}" data-route="${r.id}">${icon(r.icon)}<span>${r.title}</span><span class="ko">${r.ko}</span></a></li>`).join('')}
+      </ul>
+    </div>`).join('') + `
+    <div class="sidebar-foot">MeloMR 2.0 · 개발 중 (STEP 01)<br><a href="classic.html">이전 홈페이지 보기</a></div>`;
+  const tabs = ['home', 'studio', 'analysis', 'coach'];
+  $('#tabbar').innerHTML = tabs.map(id => { const r = ROUTES.find(x => x.id === id); return `<a class="tab-link" href="#/${id}" data-route="${id}">${icon(r.icon)}<span>${r.title}</span></a>`; }).join('') +
+    `<button class="tab-link" type="button" data-open-nav aria-controls="sidebar">${icon('menu')}<span>메뉴</span></button>`;
+  $('[data-open-nav]').onclick = () => setNav(true);
+}
+
+/* ---------- 드로어 열고 닫기 ---------- */
+function setNav(open) {
+  app.dataset.nav = open ? 'open' : 'closed';
+  $('#menuBtn').setAttribute('aria-expanded', String(open));
+  syncScrim();
+  if (open) setTimeout(() => $('#sidebar .nav-link[aria-current="page"], #sidebar .nav-link')?.focus(), 60);
+}
+function panelMode() { return app.dataset.panel; }
+function setPanel(open, { persist = false } = {}) {
+  if (panelMode() === 'none') return;
+  app.dataset.panel = open ? 'open' : 'closed';
+  const btn = $('#panelBtn');
+  btn.setAttribute('aria-expanded', String(open));
+  btn.setAttribute('aria-label', open ? '작업 패널 접기' : '작업 패널 펼치기');
+  btn.classList.toggle('on', open);
+  if (persist && !mqTablet.matches) setSetting('panelOpen', open);
+  syncScrim();
+}
+function overlayOpen() {
+  return (mqMobile.matches && app.dataset.nav === 'open') || (mqTablet.matches && app.dataset.panel === 'open');
+}
+function syncScrim() {
+  const on = overlayOpen();
+  scrim.hidden = !on; requestAnimationFrame(() => scrim.classList.toggle('show', on));
+}
+scrim.onclick = () => { setNav(false); if (mqTablet.matches) setPanel(false); };
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (app.dataset.nav === 'open') { setNav(false); $('#menuBtn').focus(); }
+  else if (mqTablet.matches && app.dataset.panel === 'open') { setPanel(false); $('#panelBtn').focus(); }
+});
+$('#menuBtn').onclick = () => setNav(app.dataset.nav !== 'open');
+$('#panelBtn').onclick = () => setPanel(app.dataset.panel !== 'open', { persist: true });
+[mqTablet, mqMobile].forEach(mq => mq.addEventListener('change', () => {
+  setNav(false);
+  if (panelMode() !== 'none') setPanel(!mqTablet.matches && settings.panelOpen);
+}));
+
+/* ---------- 헤더 ---------- */
+function renderHeader() {
+  $('#crumbView').textContent = current ? current.title : '';
+  $('#crumbProject').textContent = session.project ? session.project.name : '새 프로젝트';
+  const s = projectStatus(), chip = $('#projectStatus');
+  chip.textContent = s.text; chip.dataset.tone = s.tone;
+}
+bus.on('session', () => { renderHeader(); if (current?.panel) renderPanel(); });
+
+/* ---------- 오른쪽 패널 ---------- */
+function renderPanel() {
+  if (!current?.panel) { panel.innerHTML = ''; return; }
+  panel.innerHTML = `<div class="panel-head"><h2>${esc(current.panelTitle || '작업 패널')}</h2>
+    <button class="icon-btn" type="button" data-close-panel aria-label="작업 패널 닫기">${icon('x')}</button></div><div data-panel-body></div>`;
+  $('[data-close-panel]', panel).onclick = () => { setPanel(false, { persist: true }); $('#panelBtn').focus(); };
+  current.panel($('[data-panel-body]', panel));
+}
+
+/* ---------- 라우팅 ---------- */
+function routeFromHash() {
+  const h = location.hash;
+  if (!h || h === '#' || h === '#/') return 'home';
+  if (!h.startsWith('#/')) return null;            // #main 같은 페이지 안 이동은 무시
+  return decodeURIComponent(h.slice(2).split(/[?/]/)[0]);
+}
+function navigate() {
+  let id = routeFromHash();
+  if (id === null) { if (current) return; id = 'home'; }   // 첫 화면인데 해시가 경로가 아니면 홈
+  const route = ROUTES.find(r => r.id === id) || ROUTES.find(r => r.id === 'notfound');
+  if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
+  current = route;
+  document.title = route.id === 'home' ? 'MeloMR — AI Music Analysis & Coaching Studio' : `${route.title} · MeloMR`;
+  $$('[data-route]').forEach(a => a.dataset.route === route.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+
+  main.innerHTML = '';
+  const view = document.createElement('div');
+  view.className = 'view' + (route.wide ? ' wide' : '');
+  main.appendChild(view);
+  cleanup = route.render(view, { go: id => { location.hash = '#/' + id; } }) || null;
+  hydrateIcons(view);
+  main.scrollTop = 0;
+
+  // 패널 표시 여부
+  const btn = $('#panelBtn');
+  if (route.panel) {
+    btn.hidden = false;
+    if (app.dataset.panel === 'none') app.dataset.panel = 'closed';
+    setPanel(!mqTablet.matches && settings.panelOpen);
+  } else { btn.hidden = true; app.dataset.panel = 'none'; syncScrim(); }
+  renderPanel();
+  renderHeader();
+  setNav(false);
+  // 키보드 사용자: 화면 전환 후 본문 제목으로 초점 이동
+  if (navigate.started) { const h1 = view.querySelector('h1'); if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); } }
+  navigate.started = true;
+}
+
+/* 다른 화면에서 패널 내용을 갱신할 때 */
+bus.on('panel', () => renderPanel());
+bus.on('settings', ({ key }) => {
+  if (key === 'reduceMotion' || key === '*') document.documentElement.dataset.motion = settings.reduceMotion ? 'reduce' : '';
+});
+
+/* ---------- 시작 ---------- */
+document.documentElement.dataset.motion = settings.reduceMotion ? 'reduce' : '';
+$('.skip').addEventListener('click', e => { e.preventDefault(); main.focus(); });
+hydrateIcons(document);
+buildNav();
+mountPlayer($('#player'));
+window.addEventListener('hashchange', navigate);
+navigate();

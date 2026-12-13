@@ -1,0 +1,37 @@
+# GitHub Pages 배포 (Settings → Pages → Source: GitHub Actions)
+# main 브랜치에 반영될 때만 배포합니다. melomr-v2 같은 개발 브랜치는 배포하지 않습니다.
+# 빌드 과정 없이 저장소의 정적 파일을 그대로 올립니다. (.git, .github 폴더는 업로드되지 않음)
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
