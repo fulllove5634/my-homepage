@@ -15,6 +15,7 @@ function state(id) {
   const p = session.project;
   if (id === 'studio') return p ? { label: p.selection ? '구간 선택됨' : '불러옴', tone: 'ok' } : { label: '시작', tone: 'now' };
   if (!p) return { label: '음원 필요', tone: 'wait' };
+  if (id === 'analysis') return p.analysis ? { label: '분석 완료', tone: 'ok' } : { label: '분석 전', tone: 'now' };
   return { label: '준비 중', tone: 'soon' };
 }
 
@@ -24,7 +25,8 @@ export function nextHint() {
   if (!p) return '먼저 Studio에서 음악 파일(MP3 · WAV · MIDI)을 불러오거나 예제 프로젝트를 열어 주세요.';
   if (!p.selection) return 'Studio에서 연습하거나 바꾸고 싶은 구간을 끌어서 선택해 두면, 이후 분석 · 편곡 · 코칭 · 연습 화면에서 같은 구간을 이어서 씁니다.';
   if (!p.savedAt) return `선택 구간 ${fmtPrecise(p.selection.a)}–${fmtPrecise(p.selection.b)}이 준비됐어요. 프로젝트를 저장하면 새로고침해도 이어서 작업할 수 있어요.`;
-  return `선택 구간 ${fmtPrecise(p.selection.a)}–${fmtPrecise(p.selection.b)}이 저장됐어요. 음원 분석 · 편곡 · 코칭 기능은 준비 중이며 순서대로 열립니다.`;
+  if (!p.analysis) return `선택 구간 ${fmtPrecise(p.selection.a)}–${fmtPrecise(p.selection.b)}이 저장됐어요. 다음은 Analysis에서 음악 분석을 시작해 보세요.`;
+  return `분석이 끝났어요. 선택 구간 ${fmtPrecise(p.selection.a)}–${fmtPrecise(p.selection.b)}의 코드 · 마디 정보는 이후 편곡 · 코칭 · 연습 단계에서 이어서 써요(편곡 · 코칭은 준비 중).`;
 }
 
 export function flowBar(current) {

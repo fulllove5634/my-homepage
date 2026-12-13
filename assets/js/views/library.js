@@ -81,6 +81,7 @@ export function render(el) {
           ${badge('live', r.file.format)}${r.origin === 'example' ? badge('example') : ''}
           <span class="num">${r.info && r.info.duration ? fmtPrecise(r.info.duration, 0) : '—'}</span>
           <span class="num dim">${r.origin === 'example' ? '사이트 예제' : fmtBytes(r.file.size)}</span>
+          ${r.analysis ? `<span class="chip" data-tone="ok" title="${esc(r.analysis.engine || '')}">분석 완료</span>` : '<span class="dim">분석 전</span>'}
           <span class="dim">${r.selection ? `구간 ${fmtPrecise(r.selection.a, 0)}–${fmtPrecise(r.selection.b, 0)}` : '구간 없음'}</span>
           <span class="dim">${fmtDate(r.updatedAt)}</span>
           ${r.id === openId ? '<span class="chip" data-tone="accent">열려 있음</span>' : ''}

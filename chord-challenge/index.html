@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0B0D17">
+<meta name="theme-color" content="#0B1020">
 <meta name="description" content="멜로MR CHORD CHALLENGE — 30초, 화음을 완성하라. 숨어 있는 음을 찾아 당신의 음악을 완성하세요.">
 <title>MELO MR — CHORD CHALLENGE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,14 +12,14 @@
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
 :root{
-  --bg:#0B0D17;--card:#1C2033;--main:#8B5CF6;--accent:#A78BFA;--ink:#F5F5FA;--sub:#9296AC;--bad:#F87171;--line:#292D40;
+  --bg:#0B1020;--card:#131B2E;--main:#8B5CF6;--accent:#A78BFA;--ink:#F1F5F9;--sub:#A8B3C7;--bad:#F87171;--line:#334155;
   --en:"Space Grotesk","Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --ko:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg)}
 body{color:var(--ink);font:15px/1.5 var(--ko);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
-  background:radial-gradient(120% 55% at 50% -12%,#2a1f55 0%,transparent 62%),radial-gradient(70% 45% at 100% 100%,#1d1640 0%,transparent 65%),var(--bg)}
+  background:radial-gradient(120% 55% at 50% -12%,#2a1f55 0%,transparent 62%),radial-gradient(70% 45% at 100% 100%,#131B2E 0%,transparent 65%),var(--bg)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .deco{position:fixed;inset:auto 0 0 0;height:34vh;width:100%;pointer-events:none;opacity:.3;z-index:0}
@@ -37,7 +37,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .mute .off{display:none}.mute.muted .on{display:none}.mute.muted .off{display:block}
 .title{font:600 12px/1 var(--en);letter-spacing:.3em;color:var(--accent);text-align:center;margin-top:-4px}
 .hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stat{background:linear-gradient(180deg,#221e37,#1C2033);border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:inset 0 1px 0 #ffffff0d}
+.stat{background:linear-gradient(180deg,#1C263D,#131B2E);border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:inset 0 1px 0 #ffffff0d}
 .stat span{display:block;font:600 10px/1.2 var(--en);letter-spacing:.16em;color:var(--sub)}
 .stat strong{display:block;font:600 22px/1.15 var(--en);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .stat.time.low{border-color:#F8717166}
@@ -49,7 +49,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 
 /* ---------- 코드 패널 ---------- */
 .chord{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:16px;overflow:hidden;
-  background:linear-gradient(135deg,#251f40,#1C2033 60%);border:1px solid #3a3160;box-shadow:inset 0 1px 0 #ffffff12,0 10px 24px -16px #000}
+  background:linear-gradient(135deg,#1C263D,#131B2E 60%);border:1px solid #334155;box-shadow:inset 0 1px 0 #ffffff12,0 10px 24px -16px #000}
 .chord .wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5}
 .chord .info{flex:1;min-width:0;position:relative}
 .chord .k{font:600 10px/1 var(--en);letter-spacing:.2em;color:var(--sub)}
@@ -57,13 +57,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .chord .ask{font-size:12px;line-height:1.3;color:var(--accent);word-break:keep-all}
 .slots{display:flex;gap:6px;position:relative}
 .slot{width:clamp(42px,12vw,52px);aspect-ratio:1;border-radius:12px;display:grid;place-items:center;align-content:center;
-  background:#0f0d1c;border:1px dashed #4b4175;color:#5d5488;font:700 20px/1 var(--en);transition:background .25s,border-color .25s}
+  background:#0E1527;border:1px dashed #475569;color:#8B97AD;font:700 20px/1 var(--en);transition:background .25s,border-color .25s}
 .slot small{display:block;font:600 9px/1 var(--en);letter-spacing:.1em;margin-top:2px;opacity:.8}
 .slot.on{border:1px solid var(--accent);background:linear-gradient(160deg,#9b77f0,#6a40d8);color:#fff;font-family:var(--ko);font-weight:800;animation:slotIn .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes slotIn{from{transform:scale(.6);opacity:.3}}
 .chord.done .slot{box-shadow:0 0 0 2px var(--accent),0 0 22px 4px #8B5CF6aa;animation:slotGlow .9s ease-out}
 @keyframes slotGlow{30%{transform:scale(1.08)}}
-.complete{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;background:#1C2033ee;opacity:0;pointer-events:none;z-index:2}
+.complete{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;background:#131B2Eee;opacity:0;pointer-events:none;z-index:2}
 .complete b{font:700 18px/1 var(--en);letter-spacing:.14em;color:var(--accent)}
 .complete span{font:600 12px/1 var(--en);letter-spacing:.2em;color:var(--ink);margin-top:6px}
 .chord.done .complete{animation:cmp 1s ease-out forwards}
@@ -132,7 +132,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .flashRed.show{animation:fr .45s}
 @keyframes fr{20%{opacity:1}}
 .lvup{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:8;opacity:0}
-.lvup div{text-align:center;padding:14px 22px;border-radius:16px;background:#0B0D17cc;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid #3a3160}
+.lvup div{text-align:center;padding:14px 22px;border-radius:16px;background:#0B1020cc;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid #334155}
 .lvup b{display:block;font:700 clamp(24px,7vw,32px)/1 var(--en);letter-spacing:.08em}
 .lvup small{display:block;font:600 11px/1 var(--en);letter-spacing:.3em;color:var(--accent);margin-top:8px}
 .lvup.show{animation:lvup 1s ease-out}
@@ -146,7 +146,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 
 /* ---------- 오버레이 ---------- */
 .screen{position:fixed;inset:0;z-index:20;display:flex;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);
-  background:radial-gradient(100% 55% at 50% 0%,#2a1f55,transparent 72%),#0B0D17;overflow-y:auto;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
+  background:radial-gradient(100% 55% at 50% 0%,#2a1f55,transparent 72%),#0B1020;overflow-y:auto;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
 .screen[hidden]{display:none}
 .screen .mute{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;z-index:2}
 .screen .logo{position:absolute;top:calc(env(safe-area-inset-top) + 20px);left:20px}
@@ -164,18 +164,18 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .rulesList li.desc{display:block;text-align:center;background:transparent;border-color:transparent;padding:2px 0;word-break:keep-all;color:var(--ink)}
 .rulesList b{font:700 15px/1.3 var(--en);white-space:nowrap}
 .rulesList .pos{color:var(--accent)}.rulesList .neg{color:var(--bad)}
-.rulesList li.gift{background:linear-gradient(135deg,#2d2454,#1C2033);border-color:#4a3d85}
+.rulesList li.gift{background:linear-gradient(135deg,#2d2454,#131B2E);border-color:#4a3d85}
 .philo{font-size:12px;color:var(--sub);margin-top:14px}
 .cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 34px;border-radius:999px;
   font:700 15px/1 var(--en);letter-spacing:.16em;color:#fff;background:linear-gradient(180deg,#9b77f0,#7448dc);text-decoration:none;
   box-shadow:0 12px 30px -10px #8B5CF6aa,inset 0 1px 0 #ffffff40;transition:transform .1s}
 .cta.ko{font-family:var(--ko);letter-spacing:0}
 .cta:active{transform:translateY(1px) scale(.99)}
-.ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 20px;border-radius:999px;border:1px solid #3a3160;
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 20px;border-radius:999px;border:1px solid #334155;
   font:600 14px/1 var(--ko);color:var(--ink);background:#ffffff08;text-decoration:none}
 .score-big{font:700 72px/1 var(--en);letter-spacing:-.045em;margin:6px 0 0}
 .lead{color:var(--sub);font-size:14px}
-.newrec{display:inline-block;margin-top:10px;font:700 12px/1 var(--en);letter-spacing:.24em;color:#0B0D17;background:var(--accent);padding:7px 12px;border-radius:99px;animation:cpulse 1.2s infinite}
+.newrec{display:inline-block;margin-top:10px;font:700 12px/1 var(--en);letter-spacing:.24em;color:#0B1020;background:var(--accent);padding:7px 12px;border-radius:99px;animation:cpulse 1.2s infinite}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;text-align:left}
 .stats span{display:block;font:600 10px/1.3 var(--en);letter-spacing:.14em;color:var(--sub)}
@@ -195,7 +195,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .card .virtual{font:700 11px/1 var(--ko);padding:5px 8px;border-radius:6px;background:#00000026;white-space:nowrap;position:relative;z-index:1}
 .card.silver{background:linear-gradient(135deg,#f4f5f9 0%,#b9bcc8 35%,#eceef3 55%,#8f93a3 100%);color:#22232b}
 .card.gold{background:linear-gradient(135deg,#f6e6c3 0%,#cfae76 35%,#f1ddb2 55%,#a07c45 100%);color:#2e2210}
-.card.platinum{background:radial-gradient(120% 90% at 0% 0%,#e9e6f5 0%,transparent 45%),linear-gradient(135deg,#3a237f 0%,#5e3fc0 40%,#2a1a5e 70%,#c9c3dd 140%);color:#F5F5FA}
+.card.platinum{background:radial-gradient(120% 90% at 0% 0%,#e9e6f5 0%,transparent 45%),linear-gradient(135deg,#3a237f 0%,#5e3fc0 40%,#2a1a5e 70%,#c9c3dd 140%);color:#F1F5F9}
 .card.platinum .virtual{background:#ffffff22}
 .try{margin:4px 0 12px;border-radius:18px;padding:16px 18px;text-align:left;background:var(--card);border:1px solid var(--line)}
 .try .tag{font:700 12px/1 var(--en);letter-spacing:.24em;color:var(--accent)}
@@ -217,16 +217,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .lb li .nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb li .sc{font:700 15px/1 var(--en);font-variant-numeric:tabular-nums}
 .lb li .ch{font:500 11px/1 var(--en);color:var(--sub);white-space:nowrap}
-.medal{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--en);background:#292D40;color:var(--sub)}
+.medal{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--en);background:#334155;color:var(--sub)}
 .medal.m1{background:linear-gradient(135deg,#fff1c1,#d4a93f);color:#3a2a05;box-shadow:0 0 10px #d4a93f66}
 .medal.m2{background:linear-gradient(135deg,#f3f4f8,#9aa0b0);color:#22232b}
 .medal.m3{background:linear-gradient(135deg,#f4c9a3,#a8653a);color:#2e1508}
 .lb form{display:flex;gap:8px;margin-top:12px}
-.lb input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid #3a3160;background:#0f0d1c;color:var(--ink);font:500 16px var(--ko);padding:0 12px;user-select:text;-webkit-user-select:text}
+.lb input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid #334155;background:#0E1527;color:var(--ink);font:500 16px var(--ko);padding:0 12px;user-select:text;-webkit-user-select:text}
 .lb form button{min-height:48px;padding:0 16px;border-radius:12px;background:var(--main);color:#fff;font:700 14px var(--ko);white-space:nowrap}
 .lb form button:disabled{opacity:.5}
 .lb .hint{font-size:11.5px;color:var(--sub);margin-top:6px}
-.lb .off{font-size:13px;color:var(--sub);margin-top:10px;padding:10px 12px;border-radius:10px;border:1px dashed #4b4175}
+.lb .off{font-size:13px;color:var(--sub);margin-top:10px;padding:10px 12px;border-radius:10px;border:1px dashed #475569}
 @media (max-height:640px){.title{display:none}.chord{padding:8px 10px}.rules{display:none}.app{gap:6px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
@@ -240,12 +240,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <div class="app" id="app">
   <header class="top">
     <div class="logo" aria-label="멜로MR">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1C2033" stroke="#292D40"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#131B2E" stroke="#334155"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span><span class="ko">멜로</span><b>MR</b></span>
     </div>
     <button class="mute" data-mute aria-label="음소거 전환">
       <svg class="on" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-      <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#9296AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#A8B3C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
     </button>
   </header>
   <div class="title">CHORD CHALLENGE</div>
@@ -283,12 +283,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <!-- 인트로 -->
 <section class="screen" id="intro">
   <div class="logo" aria-label="멜로MR">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1C2033" stroke="#292D40"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#131B2E" stroke="#334155"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span><span class="ko">멜로</span><b>MR</b></span>
   </div>
   <button class="mute" data-mute aria-label="음소거 전환">
     <svg class="on" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#9296AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#A8B3C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
   </button>
   <div class="panel">
     <div class="kicker">MELO MR</div>
@@ -311,12 +311,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <!-- 결과 -->
 <section class="screen" id="result" hidden>
   <div class="logo" aria-label="멜로MR">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1C2033" stroke="#292D40"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#131B2E" stroke="#334155"/><path d="M6 17h3l2-6 3 12 3-15 3 12 2-5h4" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span><span class="ko">멜로</span><b>MR</b></span>
   </div>
   <button class="mute" data-mute aria-label="음소거 전환">
     <svg class="on" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#9296AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#A8B3C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
   </button>
   <div class="panel" id="resultBody"></div>
 </section>

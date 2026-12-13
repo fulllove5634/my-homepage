@@ -50,6 +50,9 @@
 .badge-estimate{background:var(--warn-soft);color:var(--warn)}
 .badge-soon{background:rgba(146,150,172,.12);color:var(--text-2)}
 .badge-synth{background:rgba(96,165,250,.13);color:#93C5FD}
+.badge-midi{background:rgba(56,189,248,.13);color:#7DD3FC}
+.badge-user{background:rgba(244,114,182,.14);color:#F9A8D4}
+.badge-na{background:transparent;color:var(--text-3);box-shadow:inset 0 0 0 1px var(--line)}
 
 /* ---------- 제목 영역 ---------- */
 .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}

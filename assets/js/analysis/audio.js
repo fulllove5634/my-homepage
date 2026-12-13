@@ -534,8 +534,14 @@ function estimateKey(total, chords, bf) {
 function makeBars(beats, meter, dur) {
   const m = meter.num, bars = [];
   const ibi = beats.length > 1 ? (beats[beats.length - 1] - beats[0]) / (beats.length - 1) : 0.5;
-  if (meter.phase > 0) bars.push({ i: 0, pickup: true, start: round(beats[0], 3), end: round(beats[meter.phase], 3), beats: meter.phase });
-  for (let j = meter.phase, i = 1; j < beats.length; j += m, i++) {
+  if (meter.phase > 0) {
+    // 앞 마디의 첫 박이 파일 시작(0초) 이후라면 못갖춘마디가 아니라 곡 첫머리 박을 놓친 것 → 1마디로 봄
+    const prevDown = beats[meter.phase] - m * ibi;
+    if (prevDown >= -0.25 * ibi) bars.push({ i: 1, start: round(Math.max(0, prevDown), 3), end: round(beats[meter.phase], 3), beats: m, partial: true });
+    else bars.push({ i: 0, pickup: true, start: round(beats[0], 3), end: round(beats[meter.phase], 3), beats: meter.phase });
+  }
+  const first = bars.length && !bars[0].pickup ? 2 : 1;
+  for (let j = meter.phase, i = first; j < beats.length; j += m, i++) {
     const end = j + m < beats.length ? beats[j + m] : Math.min(dur, beats[j] + m * ibi);
     bars.push({ i, start: round(beats[j], 3), end: round(end, 3), beats: Math.min(m, beats.length - j) });
   }

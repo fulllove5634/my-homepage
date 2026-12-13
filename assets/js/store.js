@@ -53,5 +53,6 @@ export function projectStatus() {
   if (session.loading) return { text: '불러오는 중', tone: 'warn' };
   const p = session.project;
   if (!p) return { text: '음원 없음', tone: 'idle' };
-  return { text: p.savedAt ? '저장됨 · 분석 전' : '저장 안 됨 · 분석 전', tone: p.savedAt ? 'ok' : 'warn' };
+  const an = p.analysis ? '분석 완료' : '분석 전';
+  return { text: (p.savedAt ? '저장됨 · ' : '저장 안 됨 · ') + an, tone: p.savedAt ? 'ok' : 'warn' };
 }

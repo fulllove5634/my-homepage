@@ -306,7 +306,7 @@ function recognize(beats, pcs, bass) {
     return TEMPL.map(T => {
       let inC = 0; for (const t of T.tones) inC += p[t];
       const missing = T.tones.filter(t => p[t] < mx * 0.12).length;
-      let s = inC / tot - 0.22 * missing - (T.tones.length > 3 ? 0.04 : 0) - (['aug', 'dim', 'sus2'].includes(T.q) ? 0.05 : 0);
+      let s = inC / tot - 0.22 * missing - (T.tones.length > 3 ? 0.04 : 0) - (['aug', 'dim', 'sus2'].includes(T.q) ? 0.08 : T.q === 'sus4' ? 0.04 : 0);
       if (bass[j] < 128 && bass[j] % 12 === T.r) s += 0.12;
       return s;
     });
@@ -335,6 +335,14 @@ function recognize(beats, pcs, bass) {
     if (last && last.st === st) { last.b1 = j; if (emit[j]) last.sc.push(emit[j][st]); last.bass.push(bass[j]); }
     else segs.push({ st, b0: j, b1: j, sc: emit[j] ? [emit[j][st]] : [], bass: [bass[j]] });
   }
+  // 1박짜리 조각이 이웃 코드와 근음이 같으면(예: Dsus2 → Dm) 더 긴 이웃에 합침 — 박 하나의 음만으로는 종류가 애매하기 때문
+  for (let i = 0; i < segs.length; i++) {
+    const g = segs[i]; if (g.st === -1 || g.b1 !== g.b0) continue;
+    const nb = [segs[i + 1], segs[i - 1]].filter(z => z && z.st !== -1 && TEMPL[z.st].r === TEMPL[g.st].r && z.b1 > z.b0)[0];
+    if (!nb) continue;
+    nb.b0 = Math.min(nb.b0, g.b0); nb.b1 = Math.max(nb.b1, g.b1); nb.bass.push(...g.bass);
+    segs.splice(i, 1); i--;
+  }
   return segs.map(g => {
     if (g.st === -1) return { root: null, q: null, b0: g.b0, b1: g.b1, conf: 0 };
     const T = TEMPL[g.st];
@@ -352,7 +360,7 @@ function trackInfo(midi, ppq, kv) {
     return { t, ns, pitchedN, poly: pitchedN.length ? polySummary(pitchedN, ppq) : null, med: pitchedN.length ? percentile(pitchedN.map(n => n.pitch), 0.5) : null };
   });
   // 음높이가 있는 트랙 중 가장 높은 쪽을 멜로디 후보로
-  const topMed = Math.max(-1, ...used.filter(u => u.med != null && u.poly.avg < 2.2).map(u => u.med));
+  const topMed = Math.max(-1, ...used.filter(u => u.med != null).map(u => u.med));
   const multi = used.filter(u => u.med != null).length > 1;
   return used.map(({ t, ns, pitchedN, poly, med }) => {
     let role, roleBasis;

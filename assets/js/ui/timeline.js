@@ -79,7 +79,7 @@ export function createTimeline(host, o) {
     st.span = Math.max(minSpan, Math.min(dur, st.span));
     st.start = Math.max(0, Math.min(dur - st.span, st.start));
   }
-  function setView(start, span) { st.start = start; st.span = span; clampView(); st.dirty = true; syncScroll(); schedule(); }
+  function setView(start, span) { st.start = start; st.span = span; clampView(); st.dirty = true; syncScroll(); schedule(); o.onView && o.onView(); }
   function zoomAt(f, t) {
     const span = Math.max(minSpan, Math.min(dur, st.span / f));
     const rel = (t - st.start) / st.span;
@@ -99,7 +99,7 @@ export function createTimeline(host, o) {
     const r = stage.getBoundingClientRect();
     st.w = Math.max(10, Math.round(r.width)); st.h = Math.max(40, Math.round(r.height)); st.dpr = Math.min(2, window.devicePixelRatio || 1);
     for (const c of [base, over]) { c.width = Math.round(st.w * st.dpr); c.height = Math.round(st.h * st.dpr); c.style.width = st.w + 'px'; c.style.height = st.h + 'px'; }
-    st.dirty = true; schedule();
+    st.dirty = true; schedule(); o.onView && o.onView();
   }
   function ticks() {
     if (st.units === 'bar' && o.bars) {
@@ -330,7 +330,7 @@ export function createTimeline(host, o) {
     tick(t, playing) { follow(t, playing); schedule(); },
     redraw() { st.dirty = true; schedule(); },
     selectNote(n) { st.selNote = n; st.dirty = true; schedule(); },
-    view: () => ({ start: st.start, span: st.span, lo: st.lo, hi: st.hi }),
+    view: () => ({ start: st.start, span: st.span, lo: st.lo, hi: st.hi, gutter: gutter(), width: st.w }),
     setView,
     destroy() { ro.disconnect(); cancelAnimationFrame(st.raf); host.innerHTML = ''; }
   };

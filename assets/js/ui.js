@@ -17,7 +17,12 @@ const BADGE = {
   synth: ['badge-synth', '합성음'],
   soon: ['badge-soon', '준비 중'],
   example: ['badge-soon', '예제'],
-  file: ['badge-live', '파일 기록값']
+  file: ['badge-live', '파일 기록값'],
+  /* 분석값 출처 (STEP 03) */
+  measured: ['badge-live', '실제 측정값'],
+  midi: ['badge-midi', 'MIDI 데이터 기반 계산값'],
+  user: ['badge-user', '사용자 입력값'],
+  na: ['badge-na', '분석 불가']
 };
 export function badge(kind, text) {
   const [cls, label] = BADGE[kind] || BADGE.soon;

@@ -45,7 +45,7 @@ AI 음악 코칭 플랫폼 MeloMR 2.0의 진행 상황, 기술 결정, 수정 �
 
 `index.html`(주소), `classic.html`, `chord-challenge/`, `tour.html`, `promo.html`, `MeloMR_showreel.mp4`, `MeloMR_poster.jpg`, `studio.jpg`, `PretendardVariable.subset.woff2`, `InterNum.woff2`
 
-## 코드 구조 (STEP 02 기준)
+## 코드 구조 (STEP 03 기준)
 
 ```
 index.html                    2.0 앱 셸 (헤더 · 사이드바 · 작업 공간 · 패널 · 플레이어 · 하단 탭)
@@ -66,8 +66,15 @@ assets/
     data/project.js           프로젝트 열기 · 교체 · 저장 · 자동 저장 · 복원 · 삭제 · 예제
     ui/timeline.js            파형 · 피아노롤 공용 타임라인 (캔버스 2겹, 확대 · 이동 · 구간 · 음표 선택)
     ui/flow.js                작업 흐름 표시줄 · 화면 간 공유 구간 안내
-    theory/chords.js          코드 진행 분석 규칙
-    views/*.js                화면 12개 + 404
+    theory/chords.js          코드 진행 분석 규칙 (코드 이름 입력 방식 — 음원 분석과 별개)
+    analysis/dsp.js           FFT · 창 함수 · 통계 도우미 (DOM 없음)
+    analysis/music.js         조성 프로파일 · 코드 사전 · 음 이름 표기 · 로마숫자 · 화성 기능
+    analysis/audio.js         MP3 · WAV 신호 분석 (템포 · 박 · 박자 · 코드 · 조성 · 음량 · 밀도 · 반복 구조)
+    analysis/midi.js          MIDI 음표 분석 (마디 · 템포/박자 변화 · 코드 · 조성 · 마디별 특징 · 트랙 · 손 구분)
+    analysis/worker.js        분석 Web Worker (모듈 워커)
+    analysis/run.js           분석 실행 관리 (22,050Hz 모노 변환 · 진행률 · 취소 · 재시도 · 저장 · 사용자 수정값)
+    views/*.js                화면 12개 + 404 (views/analysis-song.js: 음원 · MIDI 분석 영역과 패널)
+tools/make-analysis-fixtures.py  정확도 검증용 합성 음원 · MIDI와 정답 생성 (기본 세트 · 검증용(holdout) 세트)
 .github/workflows/pages.yml   main 반영 시 GitHub Pages 배포
 ```
 
@@ -81,7 +88,8 @@ assets/
   info: { duration, channels, sampleRate, decodedRate, codec, bitrate, ... }  // 파일에서 읽은 값
   midi: { ...해석 결과 } (MIDI만), selection: { a, b } | null, position,
   createdAt, updatedAt, savedAt, hasFile,
-  analysis: null,        // STEP 03 음악 분석 결과
+  analysis: null | {...} // STEP 03 자동 분석 결과 (아래 '분석 결과 구조')
+  analysisUser: { bpm?, key?, meter? }  // 사용자가 고친 값 (자동값과 따로 보관, { ..., at })
   difficulty: null,      // STEP 04 구간 난이도
   arrangements: [],      // STEP 05 편곡 버전 (원본 파일 · 원본 MIDI는 바꾸지 않고 별도 버전으로)
   coaching: [],          // STEP 06 코칭 기록
@@ -92,7 +100,30 @@ assets/
 `files` 저장소(키 `id`): `{ id, blob }` — 사용자가 올린 원본 파일. 예제는 저장하지 않고 사이트에서 다시 불러옴.
 localStorage: `melomr2.settings`, `melomr2.lastProject`(새로고침 복원용). 게임(`melomr.`) · 이전 홈페이지(`melomr_`) 키는 건드리지 않음.
 
-STEP 03 이후 추가 예정 위치: `assets/js/analysis/`(BPM · 조성 · 채보, Web Worker), `assets/js/arrange/`, `assets/js/coach/`, `assets/js/practice/`, `tests/`.
+### 분석 결과 구조 (`project.analysis`, schema 1 — STEP 04~06에서 재사용)
+
+```
+{ schema: 1, engine: 'melomr-analysis 1.0', kind: 'audio' | 'midi', createdAt, elapsedMs, input, source,
+  summary: {                       // 값마다 { value, src, conf: { level, label, value?, basis }, reason? }
+    duration, bpm{ varies, range, alternatives, changes? }, key{ value:{tonic,mode}, text, short, ko, candidates, fileKey? },
+    meter{ value, num, den, changes?, list? }, progression{ value, top }, density, dynamics{ changes? }, loudness(오디오), pitch, polyphony(MIDI) },
+  beats[초], downbeats[초], tempoCurve[[초, BPM]], tempoChanges, meterChanges,
+  bars: [{ i, pickup?, start, end, startTick?, endTick?, num?, den?, beats, beatTicks?,
+           chords[{label, start, end, rn, fn, root, q}], noteCount, onsets, density, densityPerBeat,
+           energyDb(오디오), pcs[12], topNotes, range{low,high,lowName,highName,span}, polyphony{max,avg},
+           leap{max,avg,big,count}, rhythm{offbeat,syncopation,ioiKinds,triplet,score,label}, velocity{min,max,avg},
+           hands{right,left}, notes[[음높이, 마디 안 시작 박, 길이 박, 세기, 트랙, 'R'|'L'|'D'|null]] }],
+  chords: [{ start, end, label, root, q, bass?, rn, fn: 'T'|'S'|'D'|'X', conf, src, startTick? }],
+  curves: { loudness | velocity, density }, onsets, structure{ blocks[{label,start,end,bars,sim}], blockBars, repeated, src, conf },
+  tracks[{ index, name, instrument, program, channels, drum, noteCount, range, polyphony, velocity, role{value,src,basis} }],
+  hands{ method: 'track-name'|'two-tracks'|'pitch-split', src, right, left, split?, basis },
+  flags{ silent, noisy, short, meterAssumed?, drumsOnly? }, warnings[], methods{} }
+```
+
+src(출처): `measured` 실제 측정값 · `midi` MIDI 데이터 기반 계산값 · `estimate` 알고리즘 추정값 · `user` 사용자 입력값 · `na` 분석 불가(reason에 이유).
+오디오 마디의 range · polyphony · leap · rhythm · velocity · hands · notes는 `null`(음원에서 개별 음표를 신뢰성 있게 분리할 수 없어 계산하지 않음).
+
+STEP 04 이후 추가 예정 위치: `assets/js/arrange/`, `assets/js/coach/`, `assets/js/practice/`.
 
 ---
 
@@ -102,8 +133,8 @@ STEP 03 이후 추가 예정 위치: `assets/js/analysis/`(BPM · 조성 · 채�
 |---|---|
 | STEP 00 기존 프로젝트 분석 및 개발 계획 | 완료 (2026-12-13) |
 | STEP 01 전체 UI·UX 리뉴얼 | 완료 (2026-12-13, 사용자 검토 후 STEP 02에서 보완) |
-| STEP 02 UI·UX 보완 + 실제 음원 업로드 · 재생 · 파형 · MIDI · 구간 · 프로젝트 저장 | 완료 · 사용자 검토 대기 (2026-12-13) |
-| STEP 03 음악 분석 엔진 | 대기 |
+| STEP 02 UI·UX 보완 + 실제 음원 업로드 · 재생 · 파형 · MIDI · 구간 · 프로젝트 저장 | 완료 · 조건부 승인 (2026-12-13) |
+| STEP 03 음악 분석 엔진 | 완료 · 사용자 검토 대기 (2026-12-13) |
 | STEP 04 구간별 연주 난이도 분석 | 대기 |
 | STEP 05 개인 맞춤형 부분 편곡 | 대기 |
 | STEP 06 AI 음악 표현 및 연주 코칭 | 대기 |
@@ -115,6 +146,31 @@ STEP 03 이후 추가 예정 위치: `assets/js/analysis/`(BPM · 조성 · 채�
 ---
 
 ## 수정 내역
+
+### 2026-12-13 — STEP 03 음악 분석 엔진
+
+- **브라우저 안 분석 엔진** (`assets/js/analysis/`, 외부 라이브러리 · 서버 · API 없음, 파일은 기기 밖으로 나가지 않음)
+  - 오디오: 22,050Hz 모노로 변환(OfflineAudioContext) → 멜 대역 스펙트럼 플럭스(음 시작 강도) → 자기상관 템포그램(120BPM 중심 사전분포, 템포가 계속 바뀌면 구간별 비터비 경로) → Ellis 동적계획 박 추적 → 엇박 · 화성 리듬으로 2배/절반 빠르기 보정 → 박마다 화성 · 저음 변화로 3박/4박과 첫 박 위치 → 조율 보정 크로마(반음당 5칸) · 저음 크로마 → 24개 3화음 템플릿 + 비터비 코드 → Krumhansl–Kessler 조성(관계조는 으뜸화음 길이로) → 피크 · RMS(측정) · 3초 단위 음량 분포로 셈여림 범위(EBU LRA 유사, 청감 보정 없음) → 4/8마디 블록 크로마 유사도로 반복 구조(A · B · C, 전주 · 후렴 이름은 붙이지 않음)
+  - 무음 · 잡음 판정, 짧은 파일(6초 미만), 약한 박(자기상관 0.1 미만), 뚜렷하지 않은 조성(상관 0.5 미만)은 '분석 불가'와 이유로 표시
+  - MIDI: tick 단위 마디(박자표 변화 · 마디 중간 변화 처리, 박자표가 없으면 3/4 · 4/4와 못갖춘마디 위치 추정), 템포 지도, 박마다 음 길이 가중 코드(3화음 · 7화음 · sus · 자리바꿈 베이스), 조성(프로파일 + 파일 조표 + 으뜸화음 · 마지막 코드), 마디별 음표 수 · 밀도 · 음역 · 동시음 · 멜로디 음정 도약 · 리듬 복잡도(엇박 · 당김음 · 음 간격 종류 · 셋잇단) · 세기 · 손별 음, 트랙별 악기 · 역할(추정), 손 구분(트랙 이름 → 피아노 트랙 2개 → C4 기준 음높이 분할(추정)), 셈여림 변화(점점 세게 · 여리게), 반복 구조(음표 집합 자카드 유사도)
+  - Web Worker에서 실행(모듈 워커 미지원 시 메인 스레드에서 나눠 실행), 진행률 · 현재 단계 · 취소 · 실패 시 다시 시도, 다른 파일을 열면 진행 중 분석 폐기
+- **Analysis 화면**: 분석 시작 · 다시 분석, 요약 7개(BPM · Key · 박자 · 길이 · 주요 진행 · 음표 밀도 · 셈여림 범위)와 초보자용 설명 · 출처 배지 · 신뢰도(근거는 마우스를 올리거나 패널 · 전문가 정보에서), 곡 전체 / 선택 구간 / 선택 마디 값 분리, 파형 · 피아노롤 아래 같은 시간축의 마디 · 코드(화성 기능 색) · 반복 · 음표 밀도 · 음량(세기) 레인, 레인을 누르면 재생 위치 이동 + 마디 분석, 오른쪽 패널(시작 · 끝, 코드 · 로마숫자 · 화성 기능, 음 구성, 리듬 특징, 음악적 특징, 근거와 신뢰도, 여기부터 재생 · 이 마디를 구간으로 선택), 접을 수 있는 전문가 정보(계산 방법 · 조성 후보 · 템포/박자 변화 · 트랙 표), BPM · 조성 · 박자 직접 고치기(자동값과 따로 저장, 되돌리기)
+- 저장된 프로젝트는 분석이 끝나면 자동 저장, 새로고침 후 복원, Library '분석 완료' 표시, 헤더 상태 · 작업 흐름 표시줄 반영. 기존 코드 이름 분석은 별도 영역으로 유지
+- 코드 맞히기 게임: 바탕 · 카드 · 테두리 · 글자 색만 2.0 토큰(네이비 · 보라)으로 변경 (규칙 · 점수 · 효과음 · 쿠폰 · 주소 · 캐릭터 그림 변경 없음, 색 값 외 차이 없음을 자동 비교로 확인)
+- 버그 수정: MIDI 해석기가 음표가 아주 많을 때 펼침 연산자(`Math.max(...)`)로 스택이 넘칠 수 있던 문제, 첫 박을 놓친 음원에서 1마디를 못갖춘마디로 표시하던 문제, 여러 트랙에 중복 기록된 박자표를 '박자 변화'로 세던 문제
+
+### STEP 03 정확도 검증 (2026-12-13 실행, 정답은 엔진과 무관하게 만든 값)
+
+| 세트 | 정답 출처 | 결과 |
+|---|---|---|
+| 합성 음원 5곡 × WAV · MP3 (조정용) | 생성 스크립트의 악보 | BPM 오차 ≤ 0.14% · 조성 10/10 · 박자 10/10 · 박 F ≥ 0.94 · 첫 박 F ≥ 0.97 · 코드 프레임 정확도 97.5~98.9% · 코드 바뀌는 시점 중앙 오차 15~24ms (200ms 이내 94.7~100%) · 반복 구조 AABBA 일치 |
+| 합성 음원 5곡 × WAV · MP3 (**조정에 쓰지 않은 검증 세트**: 60 · 88 · 100(3/4) · 128 · 165 BPM, Bb · Em · Dm · Ab · B) | 생성 스크립트 | BPM 오차 ≤ 0.11% · 조성 10/10 · 박자 10/10 · 박 F ≥ 0.98 · 첫 박 F ≥ 0.97 · 코드 97.2~99.6% |
+| 무음 · 백색 잡음 | — | 무음 → 모든 항목 분석 불가 · 잡음 → BPM · 조성 · 코드 분석 불가 |
+| MIDI 2개 (템포 100→140 · 박자 4/4→3/4 · 조표 · 손 트랙 / 박자표 · 조표 없음) | 생성 스크립트 · mido | 템포 변화 시점 · 박자 변화 마디 · 마디 수 · 음표 수 · 조성 · 마디별 코드 24/24 · 손 구분 방식 모두 일치 |
+| Bach 4성부 코랄 40곡(조정) + **60곡(검증)** MIDI, music21 코퍼스(퍼블릭 도메인) | music21의 조성 분석 · 박 위 화음 이름 | 검증 60곡: 조성 일치 56/60(93%) · 박자표를 지웠을 때 박자 추정 57/60(95%) · 박 위 화음(근음+장단) 일치 88.7%(3,043박) |
+| 실제 녹음 17개 (librosa 예제 저장소 CC 음원, 로컬에서만 사용 · 저장소에 넣지 않음) | librosa 1.0.1 beat_track · 크로마 KS | 박이 뚜렷한 4곡: BPM 차이 0~1.3%, 박 일치 F 0.90~0.99 · 스윙 곡 1개는 절반 빠르기(63.9 vs 129.2), 1곡은 99.5 vs 117.5로 불일치 · 박이 약한 클래식 · 말소리 · 고래 소리 · 가속하는 스네어는 '분석 불가' · 조성은 비교 가능한 9곡 중 7곡 일치 |
+
+한계: 합성 음원은 악기 분리가 쉬운 조건이라 실제 녹음보다 높게 나옵니다. 오디오 코드는 3화음 단위(7화음 · 텐션 단순화), 템포가 계속 바뀌는 곡 · 루바토 · 스윙 · 드럼 없는 클래식은 약합니다. MIDI 코드는 경과음이 많은 구간에서 틀릴 수 있습니다.
 
 ### 2026-12-13 — STEP 02 UI·UX 보완 + 실제 음원 처리
 
@@ -251,6 +307,8 @@ STEP 03 이후 추가 예정 위치: `assets/js/analysis/`(BPM · 조성 · 채�
 | SMPTE 시간 단위 · format 2 MIDI 미지원 (안내 문구로 거부) | 필요 시 |
 | OGG · FLAC · M4A 미지원 (형식을 알아보고 안내) | 필요 시 |
 | 저장한 프로젝트는 이 기기 · 이 브라우저에만 있음 (동기화 · 백업 없음) | 계정 기능 도입 시 |
-| 코드 맞히기 게임은 이전 색상(`#0B0D17`) 유지 | 게임 보존 원칙 — 바꿀지 사용자 결정 필요 |
+| 오디오 분석: 루바토 · 스윙 · 점점 빨라지는 곡의 템포, 7화음 · 텐션, 편성이 큰 곡의 코드, 개별 음표(채보)는 미지원 또는 낮은 정확도 | 필요 시 학습 모델(외부 비용 · 라이선스 검토 후 승인) |
+| 사용자가 고친 조성은 코드 이름 표기 · 로마숫자에 아직 반영하지 않음 (자동 조성 기준) | STEP 04 |
+| 실제 iPhone · Safari · Firefox에서 분석 동작 미검증 (Chromium만 자동 테스트) | 사용자 기기 확인 요청 |
 | 업로드 음원 저작권 정책 (이용약관, 개인 연습용 한정) | STEP 09 이전 |
 | 게임 공동 순위표 Supabase 미연결 | 사용자 설정 필요 (게임 README 참고) |
