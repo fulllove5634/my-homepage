@@ -134,8 +134,8 @@ export function parseMidi(input) {
   });
   notes.sort((a, b) => a.time - b.time || a.pitch - b.pitch);
 
-  const endTick = Math.max(0, ...notes.map(n => n.soundEndTick));
-  const duration = notes.length ? Math.max(...notes.map(n => n.soundEnd)) : 0;
+  const endTick = notes.reduce((m, n) => n.soundEndTick > m ? n.soundEndTick : m, 0);
+  const duration = notes.reduce((m, n) => n.soundEnd > m ? n.soundEnd : m, 0);   // 펼침 연산자 대신 reduce (음표가 아주 많을 때 스택 초과 방지)
   timeSigs.sort((a, b) => a.tick - b.tick);
   const pitches = notes.filter(n => !n.drum).map(n => n.pitch);
 
@@ -150,7 +150,7 @@ export function parseMidi(input) {
     tempos: tmap.map(t => ({ tick: t.tick, time: t.sec, bpm: 60e6 / t.us, implied: !!t.implied })),
     timeSignatures: timeSigs.length ? timeSigs.map(t => ({ tick: t.tick, time: tickToSec(t.tick), num: t.num, den: t.den })) : [],
     keySignatures: keySigs.map(k => ({ tick: k.tick, time: tickToSec(k.tick), name: k.name })),
-    range: pitches.length ? { low: Math.min(...pitches), high: Math.max(...pitches) } : null,
+    range: pitches.length ? { low: pitches.reduce((a, v) => v < a ? v : a, 127), high: pitches.reduce((a, v) => v > a ? v : a, 0) } : null,
     hasDrums: notes.some(n => n.drum),
     programs: [...new Set(notes.filter(n => !n.drum).map(n => n.program))]
   };
