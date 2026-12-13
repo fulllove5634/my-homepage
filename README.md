@@ -14,6 +14,18 @@
 
 2.0 화면 이동은 `#/studio`, `#/analysis` 같은 주소를 씁니다. 예: `.../my-homepage/#/analysis`
 
+## 지금 할 수 있는 것 (개발 중)
+
+- MP3 · WAV · MIDI 파일 열기 (최대 100MB) — 파일은 **브라우저 안에서만** 처리되고 서버로 보내지 않습니다.
+- 실제 파형 / MIDI 피아노롤 보기, 재생 · 위치 이동 · 확대, A-B 구간 선택과 구간 반복
+- 프로젝트를 이 기기의 브라우저 저장소(IndexedDB)에 저장하고 Library에서 다시 열기 (다른 기기와 동기화되지 않음)
+- 코드 이름으로 코드 진행 분석 · 대리 코드 · 미리듣기
+- 음원 분석(BPM · 조성 · 코드) · 편곡 · AI 코칭은 **준비 중**입니다.
+
+## 예제 파일
+
+`examples/melomr-example.mp3`와 `examples/melomr-example.mid`는 MeloMR용으로 직접 작곡하고 합성한 8마디 피아노 소품입니다(외부 음원 · 샘플 사용 없음). `tools/make-examples.py`로 다시 만들 수 있습니다(Python 3, numpy, ffmpeg 필요).
+
 ## 내 컴퓨터에서 실행하기
 
 2.0 앱은 JavaScript 모듈을 쓰기 때문에 `index.html`을 더블클릭하면 열리지 않습니다. 간단한 웹 서버로 여세요.

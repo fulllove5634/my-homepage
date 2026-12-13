@@ -12,8 +12,9 @@ export function render(el) {
     <img src="MeloMR_poster.jpg" alt="MeloMR 브랜드 포스터" width="1920" height="1080" loading="lazy">
     <div class="about-copy">
       <div class="hero-kicker">Your Music. Your Expression.</div>
-      <h2>곡을 대신 만들어 주는 대신, 내 음악을 이해하고 연주하도록 돕습니다</h2>
-      <p>MeloMR은 사용자가 원하는 음악이나 자신의 연주를 올리면 음악의 구조를 분석하고, 개인의 연주 실력에 맞게 편곡하며, 음악적 표현과 연주 방법까지 안내하는 음악 코칭 플랫폼입니다.</p>
+      <h2>음악을 대신 만들지 않고, 내가 연주할 음악을 이해하고 발전시키도록 돕습니다</h2>
+      <p>MeloMR은 사용자가 원하는 음악이나 자신의 연주를 올리면 음악의 구조를 이해하도록 돕고, 개인의 연주 실력에 맞게 편곡하며, 음악적 표현과 연습 방법까지 안내하는 음악 코칭 플랫폼을 목표로 합니다.</p>
+      <ul class="about-pillars"><li>${icon('analysis')}<span><b>음악 이해</b>구조 · 코드 · 난이도</span></li><li>${icon('arrange')}<span><b>개인 맞춤 편곡</b>원곡을 지키며 내 실력에 맞게</span></li><li>${icon('coach')}<span><b>연주 표현</b>강약 · 터치 · 페달 · 프레이징</span></li><li>${icon('practice')}<span><b>연습 지원</b>구간 반복 · 기록</span></li></ul>
     </div>
   </section>
 
@@ -26,7 +27,7 @@ export function render(el) {
       </div>
     </section>
     <section class="surface">
-      <div class="surface-head"><h2>차별화 방향</h2></div>
+      <div class="surface-head"><h2>서비스 방향</h2><span class="grow"></span><span class="dim small">일반적인 경향 비교</span></div>
       <div class="table-wrap"><table class="table">
         <thead><tr><th></th><th>음악 생성 중심 서비스</th><th>MeloMR</th></tr></thead>
         <tbody>
@@ -36,6 +37,7 @@ export function render(el) {
           <tr><th scope="row">핵심 가치</th><td>빠른 창작</td><td>이해 · 표현 · 실력 향상</td></tr>
         </tbody>
       </table></div>
+      <p class="dim small about-disclaimer">서비스 유형별 일반적인 방향을 비교한 것이며, 특정 서비스의 기능 유무를 조사 · 검증한 결과가 아니에요.</p>
     </section>
   </div>
 

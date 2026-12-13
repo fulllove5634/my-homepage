@@ -25,14 +25,17 @@ export function render(el) {
       <div class="challenge-copy">
         <h2>제시된 코드의 구성음을 찾아 누르세요</h2>
         <ul class="rules">
-          <li><b class="num">30</b><span>초 제한 · 3, 2, 1 카운트다운 후 시작</span></li>
-          <li><b class="num">7</b><span>개 코드 (C · Dm · Em · F · G · Am · Bdim) 무작위 출제</span></li>
-          <li><b class="num">+2</b><span>3연속 정답부터 2점 · 함정 NOISE · BROKEN · GLITCH는 −3점</span></li>
-          <li><b class="num">20+</b><span>점부터 등급별 수업용 가상 쿠폰</span></li>
+          <li><b class="num">30초</b><span>3, 2, 1 카운트다운 후 시작</span></li>
+          <li><b class="num">7개</b><span>C · Dm · Em · F · G · Am · Bdim 코드가 무작위로 나와요</span></li>
+          <li><b class="num">+2점</b><span>3연속 정답부터 2점씩 · 함정 NOISE · BROKEN · GLITCH는 −3점</span></li>
         </ul>
-        <div class="row">
-          <a class="btn btn-primary btn-lg" href="chord-challenge/">${icon('challenge')}게임 시작</a>
-          <span class="dim small">게임 화면으로 이동해요 · 소리가 납니다</span>
+        <div class="reward">
+          <span class="reward-ico">${icon('sparkle')}</span>
+          <div><b>20점부터 등급별 보상 쿠폰</b><small>수업용 가상 쿠폰이에요. 실제 할인이나 결제에는 쓸 수 없어요.</small></div>
+        </div>
+        <div class="row cc-start">
+          <a class="btn btn-primary btn-lg" href="chord-challenge/">${icon('play')}게임 시작하기</a>
+          <span class="dim small">게임 화면으로 이동해요 · 소리가 나요</span>
         </div>
       </div>
     </div>

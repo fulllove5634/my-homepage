@@ -3,12 +3,8 @@
    플레이어가 요구하는 "음원" 규격을 따릅니다. STEP 02의 실제 음원(MP3·WAV·MIDI)도
    같은 규격으로 만들어 플레이어에 연결합니다.
 
-   음원 규격
-     name: string           화면에 표시할 이름
-     format: string         형식 표시 (예: 'SYNTH', 'MP3')
-     kind: string           출처 설명
-     duration: number       길이(초)
-     start(ctx, dest, offsetSec) => stop()   offset부터 재생을 예약하고, 정지 함수를 돌려줌
+   음원 규격은 player.js 머리말을 참고하세요.
+     start(ctx, dest, offset, end, when) => stop()   offset~end 구간을 when 시각에 재생 예약
    ========================================================= */
 import { voicing, bassNote } from '../theory/chords.js';
 
@@ -25,15 +21,16 @@ export function createChordSource({ title, chords, bpm }) {
   return {
     name: title,
     format: 'SYNTH',
-    kind: '코드 진행 미리듣기 · 합성음',
+    type: 'progression',
+    kind: '코드 이름으로 만든 합성음 · 실제 악기 소리 아님',
     duration: chords.length * bar,
     barSec: bar,
     bars: chords.length,
-    start(ctx, dest, offset) {
+    start(ctx, dest, offset, until = Infinity, when = ctx.currentTime + 0.04) {
       const out = ctx.createGain(); out.gain.value = 1; out.connect(dest);
-      const now = ctx.currentTime + 0.04, oscs = [];
+      const now = when, oscs = [];
       for (const n of notes) {
-        const end = n.t + n.d; if (end <= offset + 0.02) continue;
+        const end = Math.min(n.t + n.d, until); if (end <= offset + 0.02 || n.t >= until) continue;
         const st = Math.max(n.t, offset), rel = st - offset, dur = end - st;
         const tm = now + rel;
         const o = ctx.createOscillator(), g = ctx.createGain();

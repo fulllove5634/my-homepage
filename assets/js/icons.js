@@ -1,5 +1,17 @@
 /* 아이콘: 24×24, 선 두께 2, 둥근 끝 — Lucide 아이콘과 같은 규칙으로 그린 SVG 모음 */
 const P = {
+  zoomIn: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>',
+  zoomOut: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h6"/>',
+  chevronUp: '<path d="M18 15l-6-6-6 6"/>',
+  chevronDown: '<path d="M6 9l6 6 6-6"/>',
+  expandV: '<path d="M12 3v18"/><path d="M8 7l4-4 4 4"/><path d="M8 17l4 4 4-4"/>',
+  shrinkV: '<path d="M12 3v6"/><path d="M12 15v6"/><path d="M8 5l4 4 4-4"/><path d="M8 19l4-4 4 4"/><path d="M5 12h14"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  sparkle: '<path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="M6.3 6.3l2.5 2.5"/><path d="M15.2 15.2l2.5 2.5"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+  download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>',
   studio: '<path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 4v16"/><path d="M14 7v10"/><path d="M18 10v4"/><path d="M22 12h-2"/>',
   analysis: '<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',

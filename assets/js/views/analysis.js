@@ -6,18 +6,33 @@
 import { icon } from '../icons.js';
 import { $, $$, esc, badge, soon, empty, toast } from '../ui.js';
 import { session, bus } from '../store.js';
+import { sharedSelection } from '../ui/flow.js';
+import { fmtPrecise } from '../ui.js';
 import { player } from '../player/player.js';
 import { createChordSource } from '../player/synth-source.js';
 import { analyze, difficulty, suggestions, parseProgression, detectKey, NAMES, KEY_ORDER, EXAMPLES, FN_LABEL, FN_DESC } from '../theory/chords.js';
 
 const METRICS = [
-  { en: 'BPM', ko: '빠르기' }, { en: 'Key', ko: '조성' }, { en: 'Time Signature', ko: '박자' }, { en: 'Duration', ko: '길이' },
-  { en: 'Chord Progression', ko: '코드 진행' }, { en: 'Note Density', ko: '음표 밀도' }, { en: 'Dynamic Range', ko: '셈여림 범위' }, { en: 'Performance Difficulty', ko: '연주 난이도' }
+  { id: 'bpm', en: 'BPM', ko: '빠르기' }, { id: 'key', en: 'Key', ko: '조성' }, { id: 'ts', en: 'Time Signature', ko: '박자' }, { id: 'dur', en: 'Duration', ko: '길이' },
+  { id: 'chords', en: 'Chord Progression', ko: '코드 진행' }, { id: 'density', en: 'Note Density', ko: '음표 밀도' }, { id: 'dyn', en: 'Dynamic Range', ko: '셈여림 범위' }, { id: 'diff', en: 'Performance Difficulty', ko: '연주 난이도' }
 ];
+/* 분석 없이도 알 수 있는 값: 실제 재생 시간(모든 파일), MIDI 파일에 기록된 템포 · 박자 · 조표.
+   음원(MP3 · WAV)의 BPM · 조성 · 박자는 분석 엔진이 생기기 전까지 비워 둡니다. */
+function metricValue(id) {
+  const p = session.project; if (!p) return null;
+  if (id === 'dur') return { v: fmtPrecise(p.info.duration, 1), src: '파일 실제 길이' };
+  if (p.kind !== 'midi') return null;
+  const m = p.midi;
+  if (id === 'bpm' && !m.tempos[0].implied) return { v: Math.round(m.tempos[0].bpm * 10) / 10 + (m.tempos.length > 1 ? '*' : ''), src: m.tempos.length > 1 ? `MIDI 기록값 · 템포 ${m.tempos.length}번 변화` : 'MIDI 파일 기록값' };
+  if (id === 'ts' && m.timeSignatures.length) return { v: `${m.timeSignatures[0].num}/${m.timeSignatures[0].den}`, src: 'MIDI 파일 기록값' };
+  if (id === 'key' && m.keySignatures.length) return { v: m.keySignatures[0].name.replace(' major', '').replace(' minor', 'm'), src: 'MIDI 조표 기록값 (분석 아님)' };
+  return null;
+}
 
 /* 화면을 오가도 입력 내용을 유지 (새로고침하면 초기화) */
 const S = { example: 'ballad', text: EXAMPLES[0].chords.join(' '), key: 'auto', bpm: 76, inst: 'piano', sel: 0, orig: null, result: null, error: '' };
 const SRC_ID = 'progression';
+
 
 function compute() {
   const { chords, bad } = parseProgression(S.text);
@@ -40,26 +55,27 @@ export function render(el) {
   el.innerHTML = `
   <div class="view-head">
     <div><div class="eyebrow">Analysis</div><h1>음악 분석</h1>
-      <p>분석 결과마다 값의 출처를 표시합니다. 측정할 수 없는 값은 비워 두고 임의로 채우지 않습니다.</p></div>
+      <p>값마다 출처를 표시해요. 아직 측정하지 않은 값은 비워 두고 임의로 채우지 않아요.</p></div>
     <div class="actions"><button class="btn btn-secondary btn-sm" type="button" data-jump>${icon('analysis')}코드 진행 분석으로 이동</button></div>
   </div>
-  <div class="legend-badges source-legend">${badge('live', '실제 측정값')}<span class="dim small">음원에서 직접 측정</span>${badge('estimate')}<span class="dim small">규칙 · 모델로 추정</span>${badge('symbolic')}<span class="dim small">입력한 코드 이름으로 계산</span></div>
+  <div class="legend-badges source-legend">${badge('live', '실제 측정 · 파일 기록값')}<span class="dim small">파일에서 직접 읽은 값</span>${badge('estimate')}<span class="dim small">규칙 · 모델로 추정</span>${badge('symbolic')}<span class="dim small">입력한 코드 이름으로 계산</span></div>
+  ${sharedSelection('분석할 구간')}
 
   <section class="surface block">
-    <div class="surface-head"><h2>음원 분석</h2><span class="grow"></span>
-      <span class="chip" data-tone="${session.project ? 'warn' : 'idle'}">${session.project ? esc(session.project.name) + ' · 분석 전' : '분석할 음원 없음'}</span>${soon(3)}</div>
+    <div class="surface-head"><h2>음원 · MIDI 분석</h2><span class="grow"></span>
+      <span class="chip" data-tone="${session.project ? 'warn' : 'idle'}">${session.project ? '분석 전' : '분석할 파일 없음'}</span></div>
     <div class="metrics">
-      ${METRICS.map(m => `<div class="metric"><span class="metric-en" lang="en">${m.en}</span><span class="metric-ko">${m.ko}</span><b class="metric-val">—</b><span class="metric-foot">분석 전</span></div>`).join('')}
+      ${METRICS.map(m => { const v = metricValue(m.id); return `<div class="metric${v ? ' has' : ''}"><span class="metric-en" lang="en">${m.en}</span><span class="metric-ko">${m.ko}</span><b class="metric-val num">${v ? esc(v.v) : '—'}</b><span class="metric-foot">${v ? `${badge('live', '기록값')} ${esc(v.src)}` : session.project ? '분석 기능 준비 중' : '파일 없음'}</span></div>`; }).join('')}
     </div>
     <div class="analysis-wide">
-      <div class="aw"><h3>구간별 난이도</h3>${empty({ ico: 'gauge', title: '데이터 없음', text: '음원·MIDI 기반 구간 난이도 히트맵은 STEP 04에서 연결됩니다.', compact: true })}</div>
-      <div class="aw"><h3>음악 구조 분석</h3>${empty({ ico: 'layers', title: '데이터 없음', text: '전주 · 절 · 후렴 같은 구조 구분은 STEP 03에서 연결됩니다.', compact: true })}</div>
+      <div class="aw"><h3>구간별 난이도</h3>${empty({ ico: 'gauge', title: '분석 후 이용 가능', text: '음원 · MIDI를 분석해 구간마다 연주 난이도를 그래프로 보여 줄 예정이에요. 지금은 임의의 값을 표시하지 않아요.', compact: true, extra: badge('soon') })}</div>
+      <div class="aw"><h3>음악 구조</h3>${empty({ ico: 'layers', title: '분석 후 이용 가능', text: '전주 · 절 · 후렴 같은 구조 구분을 보여 줄 예정이에요.', compact: true, extra: badge('soon') })}</div>
     </div>
-    <p class="note-line block-foot">${icon('info')}<span>${session.project ? '선택한 파일은 STEP 03 분석 엔진이 연결되면 이곳에서 분석됩니다.' : '<a href="#/studio">Studio</a>에서 음원이나 MIDI를 열면 이곳에 결과가 표시됩니다.'}</span></p>
+    <p class="note-line block-foot">${icon('info')}<span>${session.project ? (session.project.kind === 'midi' ? 'MIDI 파일에 기록된 템포 · 박자 · 조표는 분석 결과가 아니라 파일에 적힌 값이에요. 음악 분석 기능은 준비 중이에요.' : '이 음원의 BPM · 조성 · 박자는 음원 분석 기능이 준비되면 표시돼요. 그 전에는 비워 둬요.') : '<a href="#/studio">Studio</a>에서 음악 파일을 불러오면 이곳에서 파일 정보와 이후 분석 결과를 볼 수 있어요.'}</span></p>
   </section>
 
   <section class="surface block" id="progression">
-    <div class="surface-head"><h2>코드 진행 분석</h2>${badge('symbolic')}<span class="grow"></span><span class="dim small">기존 MeloMR 기능</span></div>
+    <div class="surface-head"><h2>코드 진행 분석</h2>${badge('symbolic')}<span class="grow"></span><span class="dim small">코드 이름 입력 · 음원 분석과 별개</span></div>
     <div class="surface-body">
       <p class="muted small" style="margin-bottom:14px">코드 이름을 입력하면 음악 이론 규칙으로 화성 기능과 조성을 계산하고, 마디별 연주 난이도를 추정합니다. 음원을 듣고 분석하는 기능이 아닙니다.</p>
       <form class="prog-form" data-form novalidate>
@@ -194,7 +210,7 @@ export function panel(el) {
     <h3>대리 코드 후보<span class="grow"></span>${badge('symbolic', '규칙표')}</h3>
     <ul class="subs">${subs.map(s => `<li><button class="sub" type="button" data-sub="${esc(s.c)}"><b>${esc(s.c)}</b><span>${esc(s.easy)}</span><small>${esc(s.term)}</small></button></li>`).join('')}</ul>
     <div class="row" style="margin-top:10px"><button class="btn btn-ghost btn-sm" type="button" data-revert ${S.orig ? '' : 'disabled'}>원래 진행으로 되돌리기</button></div>
-    <p class="dim small" style="margin-top:8px">후보를 누르면 이 마디에 적용하고 다시 분석합니다. 실력 맞춤 편곡(Arrange)은 STEP 05에서 별도로 제공됩니다.</p>
+    <p class="dim small" style="margin-top:8px">후보를 누르면 이 마디에 적용하고 다시 분석해요. 음원 기반 맞춤 편곡(Arrange)은 준비 중이에요.</p>
   </section>`;
   el.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => {
     const chords = [...R.chords]; if (!S.orig) S.orig = S.text;

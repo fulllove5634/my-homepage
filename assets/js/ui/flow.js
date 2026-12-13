@@ -1,0 +1,52 @@
+/* 작업 흐름 표시: Studio → Analysis → Arrange → AI Coach → Practice
+   지금 어느 단계이고 다음에 무엇을 하면 되는지, 각 단계가 이용 가능한지 '준비 중'인지 함께 보여 줍니다. */
+import { session } from '../store.js';
+import { fmtPrecise, esc } from '../ui.js';
+
+export const FLOW = [
+  { id: 'studio', title: 'Studio', ko: '음악 불러오기 · 구간 선택' },
+  { id: 'analysis', title: 'Analysis', ko: '음악 분석' },
+  { id: 'arrange', title: 'Arrange', ko: '맞춤 편곡' },
+  { id: 'coach', title: 'AI Coach', ko: '연주 코칭' },
+  { id: 'practice', title: 'Practice', ko: '구간 연습' }
+];
+
+function state(id) {
+  const p = session.project;
+  if (id === 'studio') return p ? { label: p.selection ? '구간 선택됨' : '불러옴', tone: 'ok' } : { label: '시작', tone: 'now' };
+  if (!p) return { label: '음원 필요', tone: 'wait' };
+  return { label: '준비 중', tone: 'soon' };
+}
+
+export function nextHint() {
+  const p = session.project;
+  if (session.loading) return `'${session.loading.name}' 처리 중이에요.`;
+  if (!p) return '먼저 Studio에서 음악 파일(MP3 · WAV · MIDI)을 불러오거나 예제 프로젝트를 열어 주세요.';
+  if (!p.selection) return 'Studio에서 연습하거나 바꾸고 싶은 구간을 끌어서 선택해 두면, 이후 분석 · 편곡 · 코칭 · 연습 화면에서 같은 구간을 이어서 씁니다.';
+  if (!p.savedAt) return `선택 구간 ${fmtPrecise(p.selection.a)}–${fmtPrecise(p.selection.b)}이 준비됐어요. 프로젝트를 저장하면 새로고침해도 이어서 작업할 수 있어요.`;
+  return `선택 구간 ${fmtPrecise(p.selection.a)}–${fmtPrecise(p.selection.b)}이 저장됐어요. 음원 분석 · 편곡 · 코칭 기능은 준비 중이며 순서대로 열립니다.`;
+}
+
+export function flowBar(current) {
+  return `<nav class="flowbar" aria-label="작업 흐름">
+    <ol>${FLOW.map((f, i) => {
+      const s = state(f.id), cur = f.id === current;
+      return `<li class="fb-step${cur ? ' cur' : ''}" data-tone="${s.tone}">
+        <a href="#/${f.id}" ${cur ? 'aria-current="step"' : ''}><span class="fb-no num">${i + 1}</span><span class="fb-txt"><b lang="en">${f.title}</b><small>${f.ko}</small></span><span class="fb-state">${s.label}</span></a>
+      </li>`;
+    }).join('')}</ol>
+    <p class="fb-hint">${nextHint()}</p>
+  </nav>`;
+}
+
+/* 다른 화면에서 현재 프로젝트와 선택 구간을 보여 주는 줄 */
+export function sharedSelection(purpose) {
+  const p = session.project;
+  if (!p) return `<div class="shared-sel"><span class="dim">열린 음악 파일이 없어요.</span><span class="grow"></span><a class="btn btn-secondary btn-sm" href="#/studio">Studio에서 음악 불러오기</a></div>`;
+  const s = p.selection;
+  return `<div class="shared-sel">
+    <span><span class="dim">프로젝트</span> <b>${esc(p.name)}</b></span>
+    <span><span class="dim">${purpose || '선택 구간'}</span> ${s ? `<span class="num">${fmtPrecise(s.a)} – ${fmtPrecise(s.b)}</span> <span class="dim num">(${(s.b - s.a).toFixed(1)}초)</span>` : '<span class="dim">선택 안 됨 · 곡 전체</span>'}</span>
+    <span class="grow"></span><a class="btn btn-ghost btn-sm" href="#/studio">${s ? 'Studio에서 구간 바꾸기' : 'Studio에서 구간 고르기'}</a>
+  </div>`;
+}

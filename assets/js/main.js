@@ -6,6 +6,7 @@ import { icon, hydrateIcons } from './icons.js';
 import { $, $$, esc } from './ui.js';
 import { bus, settings, setSetting, projectStatus, session } from './store.js';
 import { mountPlayer } from './player/player.js';
+import { restoreLast } from './data/project.js';
 import { ROUTES, GROUPS } from './routes.js';
 
 const app = $('#app'), main = $('#main'), panel = $('#panel'), scrim = $('#scrim');
@@ -21,7 +22,7 @@ function buildNav() {
         <li><a class="nav-link" href="#/${r.id}" data-route="${r.id}">${icon(r.icon)}<span>${r.title}</span><span class="ko">${r.ko}</span></a></li>`).join('')}
       </ul>
     </div>`).join('') + `
-    <div class="sidebar-foot">MeloMR 2.0 · 개발 중 (STEP 01)<br><a href="classic.html">이전 홈페이지 보기</a></div>`;
+    <div class="sidebar-foot">MeloMR 2.0 · 개발 중<br><a href="classic.html">이전 홈페이지 보기</a></div>`;
   const tabs = ['home', 'studio', 'analysis', 'coach'];
   $('#tabbar').innerHTML = tabs.map(id => { const r = ROUTES.find(x => x.id === id); return `<a class="tab-link" href="#/${id}" data-route="${id}">${icon(r.icon)}<span>${r.title}</span></a>`; }).join('') +
     `<button class="tab-link" type="button" data-open-nav aria-controls="sidebar">${icon('menu')}<span>메뉴</span></button>`;
@@ -74,6 +75,18 @@ function renderHeader() {
   chip.textContent = s.text; chip.dataset.tone = s.tone;
 }
 bus.on('session', () => { renderHeader(); if (current?.panel) renderPanel(); });
+['project', 'selection', 'loading'].forEach(evt => bus.on(evt, () => { renderHeader(); if (evt !== 'loading' && current?.panel) renderPanelBody(); }));
+/* 프로젝트 · 선택 구간이 바뀌면 스스로 갱신하지 않는 화면(Analysis · Arrange · Coach · Practice 등)을 다시 그림 */
+['session', 'selection'].forEach(evt => bus.on(evt, () => { if (current && !current.selfManaged && current.id !== 'home') rerender(); }));
+function rerender() {
+  const view = main.querySelector('.view'); if (!view) return;
+  const top = main.scrollTop, active = document.activeElement && document.activeElement.id;
+  if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
+  view.innerHTML = '';
+  cleanup = current.render(view, { go: id => { location.hash = '#/' + id; } }) || null;
+  hydrateIcons(view); main.scrollTop = top;
+  if (active) document.getElementById(active)?.focus({ preventScroll: true });
+}
 
 /* ---------- 오른쪽 패널 ---------- */
 function renderPanel() {
@@ -82,6 +95,12 @@ function renderPanel() {
     <button class="icon-btn" type="button" data-close-panel aria-label="작업 패널 닫기">${icon('x')}</button></div><div data-panel-body></div>`;
   $('[data-close-panel]', panel).onclick = () => { setPanel(false, { persist: true }); $('#panelBtn').focus(); };
   current.panel($('[data-panel-body]', panel));
+}
+/* 패널 내용만 다시 그림 (스크롤 위치 유지) */
+function renderPanelBody() {
+  const body = $('[data-panel-body]', panel);
+  if (!body || !current?.panel) return;
+  const top = panel.scrollTop; current.panel(body); panel.scrollTop = top;
 }
 
 /* ---------- 라우팅 ---------- */
@@ -124,7 +143,7 @@ function navigate() {
 }
 
 /* 다른 화면에서 패널 내용을 갱신할 때 */
-bus.on('panel', () => renderPanel());
+bus.on('panel', () => renderPanelBody());
 bus.on('settings', ({ key }) => {
   if (key === 'reduceMotion' || key === '*') document.documentElement.dataset.motion = settings.reduceMotion ? 'reduce' : '';
 });
@@ -137,3 +156,5 @@ buildNav();
 mountPlayer($('#player'));
 window.addEventListener('hashchange', navigate);
 navigate();
+/* 새로고침 전에 열어 둔 저장 프로젝트 복원 (재생은 자동으로 시작하지 않음) */
+restoreLast();

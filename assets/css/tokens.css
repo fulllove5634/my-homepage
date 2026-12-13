@@ -8,27 +8,28 @@
 @font-face{font-family:"InterNum";src:url("../../InterNum.woff2") format("woff2-variations"),url("../../InterNum.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0030-0039,U+002C,U+002E,U+0025,U+002B,U+002D,U+003A,U+20A9}
 
 :root{
-  /* 배경 단계 */
-  --bg:#0B0D17;
-  --sidebar:#10121F;
-  --surface:#151827;
-  --raised:#1C2033;
-  --raised-2:#232842;
-  --line:#292D40;
-  --line-2:#363B52;
+  /* 배경 단계 (STEP 02: 배경 · 카드 · 패널의 명도 차이를 키움. 채도는 낮은 슬레이트 계열, 보라는 강조에만) */
+  --bg:#0B1020;          /* 전체 배경 */
+  --sidebar:#0E1527;     /* 헤더 · 사이드바 · 플레이어 */
+  --surface:#131B2E;     /* 카드 */
+  --raised:#1C263D;      /* 보조 패널 · 입력 · 버튼 */
+  --raised-2:#25314B;    /* 눌림 · 강조 바탕 */
+  --line:#334155;        /* 카드 테두리 */
+  --line-soft:#26324A;   /* 카드 안 구분선 */
+  --line-2:#475569;      /* 입력 · 버튼 테두리 */
 
-  /* 강조 */
+  /* 강조: 주요 버튼 · 선택된 메뉴 · 활성 조작 · 재생 위치 · 선택 구간에만 사용 */
   --accent:#8B5CF6;
   --accent-2:#A78BFA;
   --accent-ink:#C4B5FD;
   --accent-btn:#7C4DEB;   /* 버튼 바탕: 흰 글자 대비 5.1:1 (#8B5CF6은 4.2:1이라 글자 바탕으로는 한 단계 진하게) */
-  --accent-soft:rgba(139,92,246,.14);
-  --accent-line:rgba(167,139,250,.38);
+  --accent-soft:rgba(139,92,246,.16);
+  --accent-line:rgba(167,139,250,.45);
 
-  /* 글자 */
-  --text:#F5F5FA;
-  --text-2:#9296AC;
-  --text-3:#8388A0;   /* 작은 글자 대비 4.5:1 이상 */
+  /* 글자 (대비: 카드 #131B2E 기준 본문 15.7:1 · 보조 8.1:1 · 흐린 글자 5.8:1, 보조 패널 #1C263D에서도 5.1:1 이상) */
+  --text:#F1F5F9;
+  --text-2:#A8B3C7;
+  --text-3:#8B97AD;
 
   /* 상태 */
   --ok:#34D399;
@@ -44,9 +45,10 @@
   --logo:"Playfair Display",Georgia,"Times New Roman",serif;
 
   /* 크기 */
-  --fs-xs:11px; --fs-sm:12.5px; --fs-md:14px; --fs-lg:16px; --fs-xl:20px; --fs-2xl:26px;
+  /* 글자 크기: 보조 12~13 · 본문 15 · 카드 제목 17 · 화면 제목 28 */
+  --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-lg:17px; --fs-xl:20px; --fs-2xl:28px;
   --r-sm:6px; --r-md:8px; --r-lg:12px;
-  --sidebar-w:220px; --panel-w:320px; --topbar-h:56px; --player-h:72px; --tabbar-h:0px;
+  --sidebar-w:224px; --panel-w:320px; --topbar-h:56px; --player-h:72px; --tabbar-h:0px;
   --ease:cubic-bezier(.2,.7,.2,1);
   --t-fast:.14s; --t-med:.22s;
   color-scheme:dark;
@@ -56,7 +58,7 @@
 html,body{margin:0;height:100%}
 body{
   background:var(--bg);color:var(--text);
-  font-family:var(--sans);font-size:var(--fs-md);line-height:1.55;
+  font-family:var(--sans);font-size:var(--fs-md);line-height:1.6;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   font-feature-settings:"cv11","ss01";
   overflow:hidden;
@@ -86,9 +88,9 @@ h1[tabindex="-1"]:focus{outline:none}
 .legacy a{color:#1a1405;text-decoration:underline}
 
 ::selection{background:rgba(139,92,246,.4)}
-*{scrollbar-width:thin;scrollbar-color:#2f3449 transparent}
+*{scrollbar-width:thin;scrollbar-color:#334155 transparent}
 *::-webkit-scrollbar{width:10px;height:10px}
-*::-webkit-scrollbar-thumb{background:#2f3449;border-radius:10px;border:3px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-thumb{background:#334155;border-radius:10px;border:3px solid transparent;background-clip:content-box}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}

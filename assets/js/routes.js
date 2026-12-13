@@ -22,12 +22,12 @@ export const GROUPS = [
 /* panel: 오른쪽 작업 패널을 쓰는 화면이면 패널 렌더 함수 */
 export const ROUTES = [
   { id: 'home', group: 'workspace', title: 'Home', ko: '홈', icon: 'home', render: home.render },
-  { id: 'studio', group: 'workspace', title: 'Studio', ko: '작업실', icon: 'studio', render: studio.render, panel: studio.panel, panelTitle: '음원 정보' },
+  { id: 'studio', group: 'workspace', title: 'Studio', ko: '작업실', icon: 'studio', render: studio.render, selfManaged: true, panel: studio.panel, panelTitle: '음원 정보' },
   { id: 'analysis', group: 'workspace', title: 'Analysis', ko: '분석', icon: 'analysis', render: analysis.render, panel: analysis.panel, panelTitle: '분석 상세' },
   { id: 'arrange', group: 'workspace', title: 'Arrange', ko: '편곡', icon: 'arrange', render: arrange.render, panel: arrange.panel, panelTitle: '편곡 설정' },
   { id: 'coach', group: 'workspace', title: 'AI Coach', ko: '코칭', icon: 'coach', render: coach.render, panel: coach.panel, panelTitle: 'AI 연주 가이드' },
   { id: 'practice', group: 'workspace', title: 'Practice', ko: '연습', icon: 'practice', render: practice.render },
-  { id: 'library', group: 'workspace', title: 'Library', ko: '라이브러리', icon: 'library', render: library.render },
+  { id: 'library', group: 'workspace', title: 'Library', ko: '라이브러리', icon: 'library', render: library.render, selfManaged: true },
   { id: 'challenge', group: 'explore', title: 'Challenge', ko: '게임', icon: 'challenge', render: challenge.render },
   { id: 'pricing', group: 'explore', title: 'Pricing', ko: '이용권', icon: 'pricing', render: pricing.render },
   { id: 'about', group: 'explore', title: 'About', ko: '소개', icon: 'about', render: about.render },

@@ -6,6 +6,8 @@
 import { icon } from '../icons.js';
 import { $, $$, esc, soon, empty } from '../ui.js';
 import { session } from '../store.js';
+import { sharedSelection } from '../ui/flow.js';
+import { fmtPrecise, badge } from '../ui.js';
 
 const EXAMPLES = [
   '포르테를 더욱 강렬하게 표현하고 싶어요.',
@@ -35,14 +37,15 @@ export function render(el) {
       <p>원하는 느낌을 말로 적으면, 선택한 구간에 맞춰 강약 · 터치 · 페달 · 프레이징으로 풀어 드립니다. 하나의 정답 대신 여러 해석을 함께 제안합니다.</p></div>
     <div class="actions">${soon(6)}</div>
   </div>
+  ${sharedSelection('코칭 받을 구간')}
 
   <div class="coach-grid">
     <section class="surface coach-ask">
-      <div class="surface-head"><h2>표현 요청</h2></div>
+      <div class="surface-head"><span class="step-tag">1</span><h2>내 요청</h2><span class="grow"></span><span class="dim small">사용자 입력</span></div>
       <div class="surface-body stack">
         <div class="ctx-row">
           <div class="ctx"><span>음원</span><b>${session.project ? esc(session.project.name) : '선택 안 됨'}</b></div>
-          <div class="ctx"><span>구간</span><b>선택 안 됨</b></div>
+          <div class="ctx"><span>구간</span><b class="num">${session.project && session.project.selection ? `${fmtPrecise(session.project.selection.a)}–${fmtPrecise(session.project.selection.b)}` : '곡 전체'}</b></div>
           <div class="ctx"><span>악기</span><b>피아노</b></div>
         </div>
         <div class="field">
@@ -55,13 +58,14 @@ export function render(el) {
         </div>
         <div class="row">
           <button class="btn btn-primary" type="button" disabled>${icon('send')}코칭 받기</button>
-          <span class="dim small">AI 코칭 엔진은 STEP 06에서 연결됩니다. 입력한 내용은 어디에도 전송되지 않아요.</span>
+          <span class="dim small">AI 코칭은 준비 중이에요. 입력한 내용은 어디에도 전송되지 않아요.</span>
         </div>
       </div>
     </section>
 
     <section class="surface coach-out">
-      <div class="surface-head"><h2>연주 가이드</h2><span class="grow"></span><span class="chip" data-tone="idle">응답 없음</span></div>
+      <div class="surface-head"><span class="step-tag out">2</span><h2>코칭 결과</h2><span class="grow"></span><span class="chip" data-tone="idle">아직 결과 없음</span>${badge('soon')}</div>
+      <p class="coach-out-note">AI 코칭이 연결되면 아래 항목별로 결과가 채워져요. 지금은 결과를 임의로 만들지 않아요.</p>
       <ol class="guide">
         ${GUIDE.map(([ic, t, d]) => `<li><span class="guide-ico">${icon(ic)}</span><span class="guide-text"><b>${t}</b><small>${d}</small></span><span class="guide-val dim">—</span></li>`).join('')}
       </ol>
@@ -78,8 +82,7 @@ export function panel(el) {
   <section class="psec">
     <h3>코칭 엔진</h3>
     <dl class="kv">
-      <dt>상태</dt><dd>연결 안 됨</dd>
-      <dt>연결 예정</dt><dd>STEP 06</dd>
+      <dt>상태</dt><dd>준비 중 · 연결 안 됨</dd>
       <dt>처리 방식</dt><dd>서버 경유 (키는 공개 코드에 넣지 않음)</dd>
     </dl>
   </section>
@@ -89,6 +92,6 @@ export function panel(el) {
   </section>
   <section class="psec">
     <h3>요청 기록</h3>
-    ${empty({ ico: 'clock', title: '기록 없음', text: '코칭 요청과 결과는 STEP 06 이후 이 기기에 저장됩니다.', compact: true })}
+    ${empty({ ico: 'clock', title: '기록 없음', text: '코칭 요청과 결과는 기능이 준비되면 프로젝트에 함께 저장돼요.', compact: true })}
   </section>`;
 }
