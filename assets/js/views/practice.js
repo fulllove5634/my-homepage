@@ -15,6 +15,7 @@ import { createTimeline } from '../ui/timeline.js';
 import { arrange } from '../arrange/engine.js';
 import { coach } from '../coach/engine.js';
 import { currentProfile, bandTag } from './difficulty.js';
+import { mountRecording } from './recording.js';
 
 export const RATES = [50, 60, 70, 80, 90, 100, 110, 120];
 const cur = () => session.project;
@@ -58,6 +59,7 @@ export function render(el) {
 function mount(el) {
   const p = cur(), offs = [];
   let tl = null, last = '', drawKey = '';
+  const recHost = document.createElement('div'); recHost.className = 'rc-host';
   if (!p) { el.innerHTML = head() + empty({ ico: 'practice', title: '연습할 음악이 없어요', text: 'Studio에서 음악을 불러오거나 예제를 열어 주세요.', extra: `<a class="btn btn-primary" href="#/studio" style="margin-top:8px">${icon('upload')}음악 불러오기</a>` }); return () => {}; }
   if (S.pid !== p.id) { S.pid = p.id; S.ver = 'orig'; S.run = null; S.step = null; S.repsDone = false; const pl = planOf(p); if (pl && pl.sent && pl.plan.items[0]) S.reps = Math.max(1, pl.plan.items[0].reps || 5); }
   const a = p.analysis, sum = a && a.summary, bpm = sum && sum.bpm && sum.bpm.value ? Math.round(sum.bpm.value) : null;
@@ -128,7 +130,9 @@ function mount(el) {
       <section class="surface" id="prSession"><div class="surface-head"><h2>연습 시간 기록</h2></div><div class="surface-body">${sessionBody()}</div></section>
       <section class="surface"><div class="surface-head"><h2>최근 연습 기록</h2></div><div class="surface-body" data-recent>${recentBody()}</div></section>
     </div>
+    <section class="surface block" id="prRec"><div class="surface-head"><h2>연주 녹음 · 내 연주 기록</h2>${badge('live', '실제 마이크 녹음')}<span class="grow"></span><span class="dim small">자기평가는 내가 매기는 점수예요 · AI 평가 아님</span></div><div class="surface-body" data-rec></div></section>
     <p class="dim small pr-foot">${icon('info')} 연습 시간 · 반복 횟수 · 계획 진행률은 얼마나 연습했는지를 기록한 값이에요. 연주 정확도나 실력 향상률이 아니에요.</p>`;
+    $('[data-rec]', el).appendChild(recHost);
     bind(); mkTl(); sync(true);
   }
 
@@ -244,8 +248,15 @@ function mount(el) {
   offs.push(player.on(() => sync()));
   offs.push(bus.on('selection', () => { if (!el.isConnected) return; const s = p.selection, bs = barsOf(); if (bs.length) { const fr = $('[data-from]', el), to = $('[data-to]', el); if (fr && s) { fr.value = barIdx(s.a + 1e-3); to.value = barIdx(s.b - 1e-3); } } if (tl) tl.redraw(); sync(true); }));
   offs.push(bus.on('session', () => { if (!cur() || cur().id !== p.id) { /* 다른 프로젝트로 바뀌면 라우터가 다시 그림 */ } }));
+  const rec = mountRecording(recHost, {
+    project: () => cur(), versions: () => versions(p), changed: () => {},
+    context: () => ({ label: rangeLabel(), speed: Math.round(player.rate * 100), ver: S.ver === 'orig' ? 'orig' : 'arr', verName: S.ver === 'orig' ? '원본' : (versions(p).find(v => v.id === S.ver) || {}).name, range: p.selection ? { a: p.selection.a, b: p.selection.b } : null, step: S.step }),
+    startPlayback: () => { ensureSource(p); if (p.selection) startLoop(); else { player.setRangeOnly(false); player.seek(0); player.play(); } },
+    stopPlayback: () => { if (player.state === 'playing') player.pause(); },
+    playVersion: id => { useVersion(p, id, false); if (p.selection) { player.setRange(p.selection); player.setRangeOnly(true); player.seek(p.selection.a); } else player.seek(0); player.play(); $$('[data-ver]', el).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ver === S.ver))); sync(); }
+  });
   ensureSource(p);
   draw();
   const iv = setInterval(() => { if (S.run && $('[data-runsec]', el)) $('[data-runsec]', el).textContent = fmtDur(runSec()); }, 1000);
-  return () => { offs.forEach(f => f()); clearInterval(iv); if (tl) tl.destroy(); };
+  return () => { offs.forEach(f => f()); clearInterval(iv); if (tl) tl.destroy(); rec.dispose(); };
 }

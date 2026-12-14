@@ -15,8 +15,10 @@ import { computeDifficulty, LEVELS, WEAK, EXPERIENCE, bandOf } from '../analysis
 import { arrange } from '../arrange/engine.js';
 import { coach, answer, QUESTIONS, MINUTES, COACH_VERSION } from '../coach/engine.js';
 import { currentProfile, bandTag } from './difficulty.js';
+import { listRecordings } from './recording.js';
+import { nextPractice } from '../coach/selfeval.js';
 
-const C = { pid: null, minutes: 20, arr: null, arrBusy: false, input: '' };
+const C = { recs: [], pid: null, minutes: 20, arr: null, arrBusy: false, input: '' };
 const cur = () => session.project;
 const STATUS = { hard: 'var(--err)', watch: 'var(--warn)', ok: 'var(--ok)' };
 
@@ -51,6 +53,7 @@ export function render(el) {
     const prof = currentProfile();
     if (p.kind === 'midi' && (p.arrangements || []).length && !C.arrBusy) { C.arrBusy = true; try { await loadArr(p, prof); } catch (e) { C.arr = null; } C.arrBusy = false; }
     else if (!(p.arrangements || []).length) C.arr = null;
+    try { C.recs = await listRecordings(p.id); } catch { C.recs = []; }
     if (!alive) return;
     R = coach(p.analysis, prof, C.minutes, C.arr);
     persist(); draw();
@@ -72,7 +75,7 @@ export function render(el) {
     if (!p.analysis) { body.innerHTML = empty({ ico: 'analysis', title: '먼저 음악 분석이 필요해요', text: '코칭은 분석한 BPM · 코드 · 마디별 난이도를 바탕으로 해요. 같은 정보를 다시 입력하지 않아도 돼요. <a href="#/analysis">Analysis</a>에서 분석을 시작해 주세요.' }); return; }
     if (!R) { body.innerHTML = '<div class="empty"><span class="spinner"></span><p>코칭 데이터를 계산하는 중…</p></div>'; return; }
     if (!R.available) { body.innerHTML = empty({ ico: 'info', title: '코칭할 수 없어요', text: esc(R.reason) }); return; }
-    body.innerHTML = summaryHtml(p) + diagHtml(p) + topsHtml(p) + chatHtml() + planHtml(p) + arrHtml(p);
+    body.innerHTML = summaryHtml(p) + diagHtml(p) + topsHtml(p) + chatHtml() + planHtml(p) + selfHtml() + arrHtml(p);
     bind(p);
     bus.emit('panel');
   }
@@ -159,6 +162,15 @@ export function render(el) {
           <div class="df-actions"><button class="btn btn-secondary btn-sm" type="button" data-pa="loop" data-i="${i}">${icon('repeat')}${x.version === 'arr' ? '원곡 구간 반복' : '구간 반복'}</button>${x.version === 'arr' ? `<button class="btn btn-secondary btn-sm" type="button" data-pa="arrange" data-i="${i}">${icon('arrange')}Arrange에서 편곡본 듣기</button>` : ''}</div></div></li>`).join('')}</ol>
         <p class="dim small">${esc(pl.note)}</p>
         <div class="df-actions"><button class="btn btn-primary" type="button" data-start>${icon('practice')}연습 시작하기 (Practice로 계획 보내기)</button></div></div></section>`;
+  }
+
+  /* ---- 내 자기평가 기반 다음 연습 (STEP 08) ---- */
+  function selfHtml() {
+    const n = nextPractice(C.recs, R.tops);
+    if (!n.has) return `<section class="surface block"><div class="surface-head"><h2>내 자기평가 기반 다음 연습</h2></div><div class="surface-body"><p class="small muted">아직 자기평가가 없어요. <a href="#/practice">Practice</a>에서 연주를 녹음하고 "자기평가 저장"을 하면, 내가 입력한 점수와 분석 데이터를 합쳐 다음 연습 방향을 알려 드려요. (AI가 연주를 분석하지는 않아요.)</p></div></section>`;
+    return `<section class="surface block"><div class="surface-head"><h2>내 자기평가 기반 다음 연습</h2>${badge('user', '내가 입력한 평가')}</div><div class="surface-body">${n.paras.map(t => `<p class="small">${esc(t)}</p>`).join('')}<ul class="ar-explain">${n.items.map(t => `<li>${icon('check')}<span>${esc(t)}</span></li>`).join('')}</ul>
+      <p class="small dim">평균: ${Object.entries(n.avg).map(([k, v]) => `${{ chord: '코드 전환', rhythm: '리듬', tempo: '속도', notes: '음표', overall: '만족도' }[k]} ${v.toFixed(1)}`).join(' · ')} (5점 만점, 직접 평가)</p>
+      <div class="df-actions"><a class="btn btn-secondary btn-sm" href="#/practice">${icon('practice')}Practice에서 이어서 연습</a></div></div></section>`;
   }
 
   /* ---- 6. 편곡 결과 기반 코칭 ---- */

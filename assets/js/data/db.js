@@ -2,9 +2,10 @@
    이 기기 저장소 (IndexedDB 'melomr2')
    - projects : 프로젝트 정보(이름 · 파일 정보 · 선택 구간 · 재생 위치 · MIDI 해석 결과 · 이후 단계 결과 자리)
    - files    : 원본 파일(Blob). 목록을 빠르게 읽도록 프로젝트 정보와 분리
+   - recordings : 내 연습 녹음(Blob + 제목 · 구간 · 속도 · 메모 · 자기평가). 외부로 전송하지 않음
    다른 기기 · 브라우저와 동기화하지 않습니다. 브라우저 데이터를 지우면 함께 지워집니다.
    ========================================================= */
-const DB_NAME = 'melomr2', DB_VERSION = 1;
+const DB_NAME = 'melomr2', DB_VERSION = 2;
 export class StoreError extends Error { constructor(code, message) { super(message); this.code = code; } }
 
 let dbp = null;
@@ -18,6 +19,7 @@ export function openDb() {
       const db = req.result;
       if (!db.objectStoreNames.contains('projects')) { const s = db.createObjectStore('projects', { keyPath: 'id' }); s.createIndex('updatedAt', 'updatedAt'); }
       if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('recordings')) { const r = db.createObjectStore('recordings', { keyPath: 'id' }); r.createIndex('projectId', 'projectId'); }
     };
     req.onsuccess = () => { const db = req.result; db.onversionchange = () => { db.close(); dbp = null; }; resolve(db); };
     req.onerror = () => reject(new StoreError('unavailable', '기기 저장소를 열지 못했어요. 사생활 보호(시크릿) 모드이거나 저장 공간이 차단되어 있을 수 있어요.'));
@@ -64,8 +66,15 @@ export const db = {
       r.onsuccess = () => { if (r.result) s.put({ ...r.result, ...patch }); };
     });
   },
-  async remove(id) { return tx(['projects', 'files'], 'readwrite', (ps, fs) => { ps.delete(id); fs.delete(id); }); },
-  async clear() { return tx(['projects', 'files'], 'readwrite', (ps, fs) => { ps.clear(); fs.clear(); }); }
+  async remove(id) {
+    const recs = await this.recList(id).catch(() => []);
+    return tx(['projects', 'files', 'recordings'], 'readwrite', (ps, fs, rs) => { ps.delete(id); fs.delete(id); recs.forEach(r => rs.delete(r.id)); });
+  },
+  async clear() { return tx(['projects', 'files', 'recordings'], 'readwrite', (ps, fs, rs) => { ps.clear(); fs.clear(); rs.clear(); }); },
+  /* 녹음 (STEP 08) */
+  async recList(projectId) { const all = (await tx(['recordings'], 'readonly', s => s.index('projectId').getAll(projectId))) || []; return all.sort((a, b) => b.createdAt - a.createdAt); },
+  async recPut(rec) { return tx(['recordings'], 'readwrite', s => s.put(rec)); },
+  async recRemove(id) { return tx(['recordings'], 'readwrite', s => s.delete(id)); }
 };
 
 export async function storageEstimate() {

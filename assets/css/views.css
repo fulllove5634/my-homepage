@@ -876,3 +876,22 @@
 .pr-recent{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:8px}
 .pr-foot{display:flex;gap:6px;align-items:flex-start;margin:10px 2px}.pr-foot svg{width:16px;height:16px;flex:none}
 @media (max-width:767px){.pr-tl{height:190px}.pr-row .btn{flex:1}.pr-seek{flex-basis:100%}}
+
+/* ===== STEP 08 · 녹음 (.rc-*) ===== */
+.rc-note p{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px}.rc-note svg{width:16px;height:16px;flex:none;margin-top:2px}
+.rc-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.rc-state{font-weight:700;color:var(--text-2)}.rc-state.live{color:#F87171}
+.rc-time{font-size:22px;min-width:56px}
+.rc-meter{display:block;width:160px;height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.rc-meter i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--warn));width:0;transition:width .06s linear}
+.rc-with{margin:4px 0 8px}
+.rc-list{display:grid;gap:12px}
+.rc-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.rc-top{display:flex;gap:8px;align-items:center}.rc-title{flex:1;min-width:0;font-weight:700}
+.rc-play{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rc-play .range{flex:1;min-width:120px}
+.rc-memo{width:100%;resize:vertical}
+.rc-evgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}
+.rc-evgrid label{display:flex;flex-direction:column;gap:4px}
+.rc-need{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0}
+.rc-eval summary{cursor:pointer;color:var(--accent-ink)}
+@media (max-width:767px){.rc-meter{width:100%}}

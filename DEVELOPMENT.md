@@ -342,3 +342,9 @@ STEP 04 이후 추가 예정 위치: `assets/js/arrange/`, `assets/js/coach/`, `
 - `player.js`: 재생 속도(`setRate` 0.5~1.2), 반복 횟수(`loopCount`), 메트로놈(`setMetro`, 음악 시간 기준 예약 → 속도 변경에도 소리·화면 일치). MIDI는 음 길이만 조정(음높이 유지), MP3/WAV는 WSOLA 시간 늘이기(`audio-source.js stretchBuffer`, 음정 유지·속도별 캐시).
 - `views/practice.js` 재작성: 원본/편곡본 전환(STEP 05 옵션으로 실제 편곡 재생성), 마디 단위 구간 선택, 구간 반복+목표 반복 횟수, 어려운 구간 추천(STEP 06 engine), AI Coach 연습 계획 단계 적용·완료 체크·진행률, 연습 시간 측정, 최근 기록. 저장: `project.practice = {sessions[], done{}, planKey}` (`setPractice`).
 - 한계: 연습 시간/완료 체크는 연습량 기록이며 연주 정확도 측정이 아님. MP3/WAV 속도 변경은 시간 늘이기라 약한 울림이 생길 수 있음.
+
+## STEP 08 — 실제 연주 녹음 · 기록 관리
+- `record/recorder.js`(getUserMedia + MediaRecorder, 실제 지원 형식 그대로 저장·확장자 일치, MP3 변환 없음), `views/recording.js`(Practice 안 영역), `data/db.js` v2(`recordings` 스토어; 프로젝트 삭제 시 함께 삭제).
+- 녹음 시작/일시정지/재개/종료/취소, 입력 레벨(실제 AnalyserNode), 재생·이름 변경·메모·다운로드·삭제, 원본/편곡본/내 연주 개별 재생(정밀 동기화 아님을 명시), 자기평가(5항목+추가 연습+메모) → `coach/selfeval.js`가 AI Coach 다음 연습 추천에 반영(AI 평가 아님).
+- 마이크는 '녹음 시작' 클릭 때만 켜지고 종료/취소/오류/페이지 이탈 시 해제. 서버 전송 없음.
+- 검증: Playwright 가상 마이크(`--use-fake-device-for-media-stream`)로 확인. 실제 기기 마이크는 미검증.
