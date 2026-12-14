@@ -181,6 +181,14 @@ export function setDifficulty(d, { silent = false } = {}) {
   p.difficulty = d; p.updatedAt = Date.now();
   autosave(); if (!silent) touched();
 }
+/* 편곡 버전 · 현재 적용 편곡 · 되돌리기 기록 (원본 MIDI와 원본 분석은 바꾸지 않음. 음표는 저장하지 않고 옵션만 저장해 같은 엔진으로 다시 만듦) */
+export function setArrangements({ arrangements, arrActive, arrHistory }) {
+  const p = session.project; if (!p) return;
+  if (arrangements) p.arrangements = arrangements;
+  if (arrActive !== undefined) p.arrActive = arrActive;
+  if (arrHistory) p.arrHistory = arrHistory;
+  p.updatedAt = Date.now(); autosave(); touched();
+}
 export function setName(name) {
   const p = session.project; if (!p) return;
   const v = String(name || '').trim().slice(0, 80);
@@ -217,7 +225,7 @@ export function autosave() {
   clearTimeout(autoTimer);
   autoTimer = setTimeout(async () => {
     if (!session.project || session.project.id !== p.id) return;
-    try { p.savedAt = Date.now(); await db.update(p.id, { name: p.name, selection: p.selection, position: p.position, difficulty: p.difficulty, updatedAt: p.updatedAt, savedAt: p.savedAt }); touched(); }
+    try { p.savedAt = Date.now(); await db.update(p.id, { name: p.name, selection: p.selection, position: p.position, difficulty: p.difficulty, arrangements: p.arrangements, arrActive: p.arrActive, arrHistory: p.arrHistory, updatedAt: p.updatedAt, savedAt: p.savedAt }); touched(); }
     catch (e) { session.saveError = e.message; touched(); }
   }, 600);
 }

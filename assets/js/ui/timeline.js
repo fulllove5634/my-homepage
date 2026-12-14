@@ -26,7 +26,7 @@ export function createTimeline(host, o) {
   const roll = o.kind === 'roll', dur = Math.max(0.01, o.duration);
   const coarse = matchMedia('(pointer:coarse)').matches;
   const st = {
-    start: 0, span: dur, tool: coarse ? 'pan' : 'select', units: 'sec',
+    start: 0, span: dur, tool: o.tool || (coarse ? 'pan' : 'select'), units: 'sec',
     lo: 0, hi: 0, draft: null, drag: null, w: 0, h: 0, dpr: 1, dirty: true, raf: 0, selNote: null
   };
   if (roll) {
@@ -163,10 +163,12 @@ export function createTimeline(host, o) {
     for (const n of notes) {
       if (n.end < t0 || n.time > t1 || n.pitch < st.lo || n.pitch > st.hi) continue;
       const x = tToX(n.time), x2 = tToX(n.end), y = pToY(n.pitch);
-      const col = TRACK_COLORS[n.track % TRACK_COLORS.length];
-      g.globalAlpha = muted.has(n.track) ? 0.18 : 0.45 + 0.55 * n.velocity / 127;
+      const sty = o.noteStyle ? o.noteStyle(n) : null;   // 편곡 비교: 변경 · 삭제 · 범위 밖 음표를 다르게 표시
+      const col = (sty && sty.color) || TRACK_COLORS[n.track % TRACK_COLORS.length];
+      g.globalAlpha = muted.has(n.track) ? 0.18 : sty && sty.alpha != null ? sty.alpha : 0.45 + 0.55 * n.velocity / 127;
       g.fillStyle = col;
       g.fillRect(x, y + 1, Math.max(2, x2 - x - 1), Math.max(2, rh - 2));
+      if (sty && sty.outline) { g.strokeStyle = sty.outline; g.lineWidth = 1.5; g.strokeRect(x + 0.5, y + 1.5, Math.max(2, x2 - x - 2), Math.max(2, rh - 3)); }
       if (n === st.selNote) { g.globalAlpha = 1; g.strokeStyle = '#F8FAFC'; g.lineWidth = 2; g.strokeRect(x - 1, y, Math.max(3, x2 - x + 1), Math.max(3, rh)); }
     }
     g.restore(); g.globalAlpha = 1;

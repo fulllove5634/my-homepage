@@ -15,7 +15,7 @@ const TABS = [
   { id: 'all', label: '모든 프로젝트' },
   { id: 'audio', label: '오디오' },
   { id: 'midi', label: 'MIDI' },
-  { id: 'arr', label: '편곡', soon: '편곡 결과는 편곡 기능이 준비되면 프로젝트 안에 버전으로 저장돼요.' },
+  { id: 'arr', label: '편곡' },
   { id: 'log', label: '연습 기록', soon: '연습 기록은 연습 기능이 준비되면 프로젝트별로 쌓여요.' }
 ];
 const ui = { tab: 'all', query: '', sort: 'new' };
@@ -61,13 +61,14 @@ export function render(el) {
     if (rows === null) { list.innerHTML = `<div class="empty"><span class="spinner"></span><p>불러오는 중…</p></div>`; return; }
     if (failure) { list.innerHTML = empty({ ico: 'alert', title: '저장소를 열 수 없어요', text: esc(failure.message) }); return; }
     if (t.soon) { list.innerHTML = empty({ ico: t.id === 'arr' ? 'arrange' : 'practice', title: '아직 기록이 없어요', text: t.soon, extra: badge('soon') }); return; }
+    if (ui.tab === 'arr' && !rows.some(r => r.arrangements && r.arrangements.length)) { list.innerHTML = empty({ ico: 'arrange', title: '저장된 편곡이 없어요', text: 'Arrange에서 편곡을 적용한 뒤 Studio에서 프로젝트를 저장하면 편곡 버전이 이곳에 모여요.', extra: `<a class="btn btn-secondary" href="#/arrange">${icon('arrange')}Arrange 열기</a>` }); return; }
     if (!rows.length) {
       list.innerHTML = empty({ ico: 'library', title: '저장한 프로젝트가 없어요', text: 'Studio에서 음악 파일을 불러와 저장하면 이곳에 모여요.', extra: `<div class="row" style="justify-content:center;margin-top:8px"><a class="btn btn-primary" href="#/studio">${icon('upload')}음악 불러오기</a><button class="btn btn-secondary" type="button" data-ex>${icon('music')}예제 프로젝트 열기</button></div>` });
       const ex = $('[data-ex]', list); if (ex) ex.onclick = () => { location.hash = '#/studio'; openExample('audio'); };
       return;
     }
     const qy = ui.query.trim().toLowerCase();
-    let view = rows.filter(r => (ui.tab === 'all' || r.kind === ui.tab) && (!qy || r.name.toLowerCase().includes(qy) || r.file.name.toLowerCase().includes(qy)));
+    let view = rows.filter(r => (ui.tab === 'all' || (ui.tab === 'arr' ? r.arrangements && r.arrangements.length : r.kind === ui.tab)) && (!qy || r.name.toLowerCase().includes(qy) || r.file.name.toLowerCase().includes(qy)));
     view.sort((a, b) => ui.sort === 'name' ? a.name.localeCompare(b.name, 'ko') : b.updatedAt - a.updatedAt);
     if (!view.length) { list.innerHTML = empty({ ico: 'search', title: qy ? '검색 결과가 없어요' : '이 분류에 프로젝트가 없어요', text: qy ? `'${esc(ui.query)}'와 일치하는 프로젝트가 없어요.` : '' }); return; }
     const openId = session.project && session.project.savedAt ? session.project.id : null;
@@ -81,6 +82,7 @@ export function render(el) {
           ${badge('live', r.file.format)}${r.origin === 'example' ? badge('example') : ''}
           <span class="num">${r.info && r.info.duration ? fmtPrecise(r.info.duration, 0) : '—'}</span>
           <span class="num dim">${r.origin === 'example' ? '사이트 예제' : fmtBytes(r.file.size)}</span>
+          ${r.arrangements && r.arrangements.length ? `<span class="chip" data-tone="accent" title="${esc(r.arrangements.map(a => a.name).join(', '))}">편곡 ${r.arrangements.length}개${r.arrActive ? ' · 적용 중' : ''}</span>` : ''}
           ${r.analysis ? `<span class="chip" data-tone="ok" title="${esc(r.analysis.engine || '')}">분석 완료</span>` : '<span class="dim">분석 전</span>'}
           <span class="dim">${r.selection ? `구간 ${fmtPrecise(r.selection.a, 0)}–${fmtPrecise(r.selection.b, 0)}` : '구간 없음'}</span>
           <span class="dim">${fmtDate(r.updatedAt)}</span>

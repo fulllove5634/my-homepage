@@ -16,6 +16,7 @@ function state(id) {
   if (id === 'studio') return p ? { label: p.selection ? '구간 선택됨' : '불러옴', tone: 'ok' } : { label: '시작', tone: 'now' };
   if (!p) return { label: '음원 필요', tone: 'wait' };
   if (id === 'analysis') return p.analysis ? { label: '분석 완료', tone: 'ok' } : { label: '분석 전', tone: 'now' };
+  if (id === 'arrange') return p.kind === 'midi' ? (p.arrangements && p.arrangements.length ? { label: `편곡 ${p.arrangements.length}개`, tone: 'ok' } : { label: p.analysis ? '편곡 전' : '분석 필요', tone: 'now' }) : { label: '제안만', tone: 'soon' };
   return { label: '준비 중', tone: 'soon' };
 }
 

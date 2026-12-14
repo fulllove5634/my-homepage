@@ -320,3 +320,12 @@ STEP 04 이후 추가 예정 위치: `assets/js/arrange/`, `assets/js/coach/`, `
 - 저장: `project.difficulty = {model, key, profile, result(줄인 마디별 점수), focus}` — STEP 05(편곡 전후 `computeDifficulty` 동일 프로필 비교) · STEP 06이 그대로 읽음. 원본 분석 데이터는 변경하지 않음.
 - 수정: 짧은 구간 MIDI 재생 시 `midi-source.js`의 `timer` 초기화 전 사용 오류(구간 재생에서 발생) 수정.
 - 검증: `node tools/eval/evalDifficulty.mjs` (합성 MIDI 단순 / 복잡 · 수준별 · 취약 요소 · 결정성 · 원본 불변 · MP3 평가 불가), Playwright 브라우저 확인(PC · 모바일).
+
+### 2026-12-14 — STEP 05 맞춤형 부분 편곡
+- 엔진 `assets/js/arrange/engine.js` (DOM 없음 · 결정적): 선택 마디 안의 **반주 음표만** 삭제 · 옥타브 이동 · 시작 위치 정리. 방향 7가지(자동 · 코드 · 왼손 · 오른손 · 리듬 · 도약 · 동시 발음) × 강도 3단계 × 목표 수준 5단계. 멜로디(오른손 최상성 또는 멜로디 트랙)는 불변. 멜로디/반주를 구분할 수 없으면(손 · 트랙 정보 없음) 편곡을 거부하고 이유 표시.
+- 난이도 비교: 편곡된 MIDI를 `analyzeMidi`로 다시 분석 → STEP 04 `computeDifficulty`(같은 프로필 · 가중치)로 재계산. 점수를 임의로 줄이지 않으며 악화 항목도 그대로 표시.
+- Arrange 화면: ① 구간(난이도 스트립 · 마디 선택 · 가장 어려운 구간 추천 · A-B 가져오기 · 미리 듣기) ② 설정 ③ BEFORE/AFTER(피아롤 2개 동기 · 변경/삭제 강조 · 마디별 변화 · 항목별 표 · 설명) ④ 적용 · 실행 취소 · 원본 복원 · 버전 관리 · MIDI 다운로드. 재생은 편곡된 음표로 만든 별도 음원(`createMidiSource`)이라 원본과 실제로 다르게 들림.
+- 저장: `project.arrangements`(옵션 · 요약 · 설명, 음표 자체는 저장하지 않고 같은 엔진으로 재생성) · `arrActive` · `arrHistory`. 원본 MIDI · 원본 분석은 변경 없음. Library '편곡' 탭 연동.
+- MP3 · WAV: 실제 오디오 편곡 불가. 분석 기반 방향 · 코드 간소화 '제안'만 제공(오디오 변경 없음 표시).
+- MIDI 저장(SMF format 1): 음표 · 템포 · 박자 · 조표 · 프로그램 · 트랙 이름만 포함. 서스테인 페달 · 볼륨 · 피치벤드는 미포함.
+- 검증: `node tools/eval/evalArrange.mjs`, Playwright(PC · 모바일 · MP3).

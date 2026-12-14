@@ -38,8 +38,8 @@ function persist(res) {
   if (old && old.key === key) return;
   setDifficulty({ model: MODEL_VERSION, key, profile: res.profile, result: packed, focus: old ? old.focus || null : null, computedAt: Date.now() }, { silent: true });
 }
-const bandTag = (v, big = false) => { const b = bandOf(v); return b ? `<span class="df-tag${big ? ' big' : ''}" style="--c:${b.color};--ink:${b.ink}"><b class="num">${v.toFixed(1)}</b><span>${b.ko}</span></span>` : '<span class="dim">—</span>'; };
-const barName = (b, unit) => unit === 'seg' ? `${b.i}번 구간` : b.pickup ? '못갖춘마디' : `${b.i}마디`;
+export const bandTag = (v, big = false) => { const b = bandOf(v); return b ? `<span class="df-tag${big ? ' big' : ''}" style="--c:${b.color};--ink:${b.ink}"><b class="num">${v.toFixed(1)}</b><span>${b.ko}</span></span>` : '<span class="dim">—</span>'; };
+export const barName = (b, unit) => unit === 'seg' ? `${b.i}번 구간` : b.pickup ? '못갖춘마디' : `${b.i}마디`;
 const rangeName = (r, f, t) => { const A = r.bars[f], B = r.bars[t]; return f === t ? barName(A, r.unit) : r.unit === 'seg' ? `${A.i}~${B.i}번 구간` : `${A.pickup ? '못갖춘' : A.i}~${B.i}마디`; };
 
 export function mountDifficulty(host) {
