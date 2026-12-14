@@ -46,9 +46,17 @@ export function sharedSelection(purpose) {
   const p = session.project;
   if (!p) return `<div class="shared-sel"><span class="dim">열린 음악 파일이 없어요.</span><span class="grow"></span><a class="btn btn-secondary btn-sm" href="#/studio">Studio에서 음악 불러오기</a></div>`;
   const s = p.selection;
-  return `<div class="shared-sel">
+  return `${handoff(p)}<div class="shared-sel">
     <span><span class="dim">프로젝트</span> <b>${esc(p.name)}</b></span>
     <span><span class="dim">${purpose || '선택 구간'}</span> ${s ? `<span class="num">${fmtPrecise(s.a)} – ${fmtPrecise(s.b)}</span> <span class="dim num">(${(s.b - s.a).toFixed(1)}초)</span>` : '<span class="dim">선택 안 됨 · 곡 전체</span>'}</span>
     <span class="grow"></span><a class="btn btn-ghost btn-sm" href="#/studio">${s ? 'Studio에서 구간 바꾸기' : 'Studio에서 구간 고르기'}</a>
   </div>`;
+}
+
+/* Analysis 난이도 화면에서 넘어온 구간 (STEP 05 맞춤 편곡 · STEP 06 코칭이 그대로 읽는 데이터). 값은 저장된 분석 결과이며 이 화면에서 새로 만들지 않습니다. */
+function handoff(p) {
+  const f = p.difficulty && p.difficulty.focus; if (!f) return '';
+  return `<div class="shared-sel handoff" role="note"><span><span class="dim">난이도 분석에서 넘어온 구간</span> <b>${esc(f.label)}</b> <span class="num dim">${fmtPrecise(f.a)}–${fmtPrecise(f.b)}</span></span>
+    <span>음악 <b class="num">${f.music.toFixed(1)}</b> · 체감 <b class="num">${f.personal.toFixed(1)}</b>/10</span>
+    <span class="dim small">주된 이유: ${esc((f.reasons || []).slice(0, 2).map(r => r.ko).join(', ') || '—')}</span></div>`;
 }

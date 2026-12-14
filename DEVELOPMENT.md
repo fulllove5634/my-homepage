@@ -312,3 +312,11 @@ STEP 04 이후 추가 예정 위치: `assets/js/arrange/`, `assets/js/coach/`, `
 | 실제 iPhone · Safari · Firefox에서 분석 동작 미검증 (Chromium만 자동 테스트) | 사용자 기기 확인 요청 |
 | 업로드 음원 저작권 정책 (이용약관, 개인 연습용 한정) | STEP 09 이전 |
 | 게임 공동 순위표 Supabase 미연결 | 사용자 설정 필요 (게임 README 참고) |
+
+### 2026-12-14 — STEP 04 개인 맞춤형 난이도 분석
+- 공통 모듈 `assets/js/analysis/difficulty.js` (DOM 없음 · 순수 계산 · 모델 `melomr-difficulty 1.0`): 마디별 7개 요소(빠르기 · 코드 복잡도 · 코드 전환 · 동시 발음 · 리듬 · 음역/도약 · 양손) → 음악 자체 난이도 / 체감 난이도. 공식 · 가중치는 파일 머리말과 화면의 '점수는 어떻게 계산했나요?'에 공개. 공인 기준이 아닌 MeloMR 자체 모델.
+- 프로필(수준 5단계 · 경험 · 취약 요소 5개)을 바꾸면 저장된 `project.analysis`로 난이도만 재계산 (파일 재분석 없음). MP3 · WAV는 소리 시작 · 코드 추정 요소만 계산하고 동시 발음 · 리듬 · 음역 · 양손은 '평가 불가'(값 미생성). 평가 가능 요소가 30% 미만이면 점수 대신 이유를 표시.
+- Analysis 화면: 점수 2종 · 요소별 막대 · 마디별 그래프 · 히트맵 · 가장 어려운 구간 3곳 · 구간 상세(이유 · 쉬운 설명 · 연습법) · 재생 · A-B 반복 · Arrange / AI Coach 전달(해당 화면은 넘어온 구간만 표시, 기능은 여전히 준비 중).
+- 저장: `project.difficulty = {model, key, profile, result(줄인 마디별 점수), focus}` — STEP 05(편곡 전후 `computeDifficulty` 동일 프로필 비교) · STEP 06이 그대로 읽음. 원본 분석 데이터는 변경하지 않음.
+- 수정: 짧은 구간 MIDI 재생 시 `midi-source.js`의 `timer` 초기화 전 사용 오류(구간 재생에서 발생) 수정.
+- 검증: `node tools/eval/evalDifficulty.mjs` (합성 MIDI 단순 / 복잡 · 수준별 · 취약 요소 · 결정성 · 원본 불변 · MP3 평가 불가), Playwright 브라우저 확인(PC · 모바일).

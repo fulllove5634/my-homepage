@@ -7,7 +7,7 @@
        file{name, ext, format, size, type, lastModified, url?}, info(실제 파일 정보),
        selection{a,b} | null, position, createdAt, updatedAt, savedAt | null,
        midi(MIDI 해석 결과, MIDI만),
-       analysis: null, difficulty: null, arrangements: [], coaching: [], practice: [], recordings: []   ← 이후 단계 자리 (지금은 비어 있음)
+       analysis(STEP 03), difficulty{model,key,profile,result,focus}(STEP 04), arrangements: [], coaching: [], practice: [], recordings: []   ← 이후 단계 자리
      session.media    : 메모리에만 있는 데이터 (저장하지 않음)
        blob(원본 파일), buffer(디코딩된 오디오), midi(해석 결과), waveform(파형 표시용 데이터), source(재생 음원)
      player           : 현재 재생 상태 (player.js)
@@ -175,6 +175,12 @@ export function setSelection(sel) {
   autosave(); touched(); bus.emit('selection');
   return null;
 }
+/* 난이도 결과 · 사용자 프로필 · 다음 단계로 넘길 구간 (원본 분석 데이터는 바꾸지 않음) */
+export function setDifficulty(d, { silent = false } = {}) {
+  const p = session.project; if (!p) return;
+  p.difficulty = d; p.updatedAt = Date.now();
+  autosave(); if (!silent) touched();
+}
 export function setName(name) {
   const p = session.project; if (!p) return;
   const v = String(name || '').trim().slice(0, 80);
@@ -211,7 +217,7 @@ export function autosave() {
   clearTimeout(autoTimer);
   autoTimer = setTimeout(async () => {
     if (!session.project || session.project.id !== p.id) return;
-    try { p.savedAt = Date.now(); await db.update(p.id, { name: p.name, selection: p.selection, position: p.position, updatedAt: p.updatedAt, savedAt: p.savedAt }); touched(); }
+    try { p.savedAt = Date.now(); await db.update(p.id, { name: p.name, selection: p.selection, position: p.position, difficulty: p.difficulty, updatedAt: p.updatedAt, savedAt: p.savedAt }); touched(); }
     catch (e) { session.saveError = e.message; touched(); }
   }, 600);
 }

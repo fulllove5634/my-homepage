@@ -66,13 +66,14 @@ export function createMidiSource({ id, name, midi, muted = new Set() }) {
       }
 
       carry.forEach(n => voice(n, n.time));
+      let timer = 0, done = false;   // (짧은 구간은 첫 호출에서 끝나므로 timer를 먼저 선언)
       function schedule() {
         const horizon = offset + (ctx.currentTime - when) + LOOKAHEAD;
         while (i < notes.length && notes[i].time < horizon && notes[i].time < end) { voice(notes[i], notes[i].time); i++; }
-        if (i >= notes.length || notes[i].time >= end) clearInterval(timer);
+        if (i >= notes.length || notes[i].time >= end) { done = true; clearInterval(timer); }
       }
       schedule();
-      const timer = setInterval(schedule, INTERVAL);
+      if (!done) timer = setInterval(schedule, INTERVAL);
       return () => {
         clearInterval(timer);
         const t = ctx.currentTime;

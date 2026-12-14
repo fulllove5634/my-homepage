@@ -8,6 +8,7 @@ import { $, $$, esc, badge, soon, empty, toast } from '../ui.js';
 import { session, bus } from '../store.js';
 import { flowBar } from '../ui/flow.js';
 import { mountSongAnalysis, songPanel } from './analysis-song.js';
+import { mountDifficulty } from './difficulty.js';
 import { player } from '../player/player.js';
 import { createChordSource } from '../player/synth-source.js';
 import { analyze, difficulty, suggestions, parseProgression, detectKey, NAMES, KEY_ORDER, EXAMPLES, FN_LABEL, FN_DESC } from '../theory/chords.js';
@@ -44,6 +45,7 @@ export function render(el) {
   <div data-flow>${flowBar('analysis')}</div>
   <div class="legend-badges source-legend">${badge('measured')}${badge('midi')}${badge('estimate', '알고리즘 추정값')}${badge('user')}${badge('na')}<span class="dim small">· ${badge('symbolic')} 입력한 코드 이름으로 계산</span></div>
   <div data-song></div>
+  <div data-difficulty></div>
 
   <section class="surface block" id="progression">
     <div class="surface-head"><h2>코드 진행 분석</h2>${badge('symbolic')}<span class="grow"></span><span class="dim small">코드 이름 입력 · 음원 분석과 별개</span></div>
@@ -71,6 +73,7 @@ export function render(el) {
 
   $('[data-jump]', el).onclick = () => { const t = $('#progression', el); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#pgText', el).focus({ preventScroll: true }); };
   const unmountSong = mountSongAnalysis($('[data-song]', el));
+  const unmountDiff = mountDifficulty($('[data-difficulty]', el));
   const flowOffs = ['analysis', 'project', 'session', 'selection'].map(evt => bus.on(evt, () => { const f = $('[data-flow]', el); if (f) f.innerHTML = flowBar('analysis'); }));
   $('#pgEx', el).value = S.example;
   $('#pgKey', el).value = String(S.key);
