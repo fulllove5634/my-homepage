@@ -914,3 +914,18 @@
 .diff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .diff-grid>div{border:1px solid var(--line);border-radius:14px;padding:14px}
 .diff-grid h3{margin:0 0 6px;font-size:15px}
+
+/* ===== 요금제 4종 · 결제 주기 · 다국어 · 바로가기 버튼 ===== */
+.pr-cycle{margin:4px 0 18px;flex-wrap:wrap}
+.plan-cards.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1399px){.plan-cards.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:767px){.plan-cards.four{grid-template-columns:1fr}}
+.pc-top{flex-wrap:wrap}
+.pc-top .chip{margin-left:auto}
+.pc-unit{font-size:var(--fs-sm);font-weight:500;color:var(--text-3);margin-left:4px;letter-spacing:0}
+.pc-who{word-break:keep-all}
+.lang-sel{height:32px;padding:0 8px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--text);font-size:var(--fs-sm);font-weight:600;max-width:96px}
+.ko-only{margin:0 0 14px}
+.home-links{display:flex;flex-wrap:wrap;gap:10px}
+.home-links .btn{flex:0 0 auto}
+@media (max-width:767px){.lang-sel{max-width:74px;padding:0 4px;font-size:12px}}

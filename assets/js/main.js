@@ -9,6 +9,7 @@ import { mountPlayer } from './player/player.js';
 import { restoreLast } from './data/project.js';
 import { ROUTES, GROUPS } from './routes.js';
 import { getAccount } from './data/account.js';
+import { LANGS, getLang, setLang, applyHtmlLang, tr, UI, NAV, KO_ONLY } from './i18n.js';
 
 const app = $('#app'), main = $('#main'), panel = $('#panel'), scrim = $('#scrim');
 const mqTablet = matchMedia('(max-width:1199px)'), mqMobile = matchMedia('(max-width:767px)');
@@ -20,15 +21,33 @@ function buildNav() {
     <div class="nav-group">
       <h2>${g.label}</h2>
       <ul>${ROUTES.filter(r => r.group === g.id).map(r => `
-        <li><a class="nav-link" href="#/${r.id}" data-route="${r.id}">${icon(r.icon)}<span>${r.title}</span><span class="ko">${r.ko}</span></a></li>`).join('')}
+        <li><a class="nav-link" href="#/${r.id}" data-route="${r.id}">${icon(r.icon)}<span>${r.title}</span><span class="ko">${esc(tr(NAV[r.id]) || r.ko)}</span></a></li>`).join('')}
       </ul>
     </div>`).join('') + `
-    <div class="sidebar-foot">MeloMR 2.0 · 대학 창업과제 프로토타입<br><a href="classic.html">이전 홈페이지 보기</a></div>`;
+    <div class="sidebar-foot">${tr(UI.foot)}<br><a href="classic.html">${tr(UI.classic)}</a> · <a href="tour.html">${tr(UI.tourBtn)}</a> · <a href="promo.html">${tr(UI.promoBtn)}</a></div>`;
   const tabs = ['home', 'studio', 'analysis', 'coach'];
   $('#tabbar').innerHTML = tabs.map(id => { const r = ROUTES.find(x => x.id === id); return `<a class="tab-link" href="#/${id}" data-route="${id}">${icon(r.icon)}<span>${r.title}</span></a>`; }).join('') +
-    `<button class="tab-link" type="button" data-open-nav aria-controls="sidebar">${icon('menu')}<span>메뉴</span></button>`;
+    `<button class="tab-link" type="button" data-open-nav aria-controls="sidebar">${icon('menu')}<span>${tr(UI.menu)}</span></button>`;
   $('[data-open-nav]').onclick = () => setNav(true);
+  if (current) $$('[data-route]').forEach(a => a.dataset.route === current.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
+
+/* ---------- 언어 선택 (한국어 · English · 中文 · 日本語) ---------- */
+const TRANSLATED = new Set(['home', 'pricing']);   // 번역이 끝난 화면
+function buildLang() {
+  $('.top-actions').insertAdjacentHTML('afterbegin', `<label class="sr-only" for="langSel">${tr(UI.langLabel)}</label><select class="lang-sel" id="langSel">${LANGS.map(l => `<option value="${l.id}" lang="${l.html}">${l.label}</option>`).join('')}</select>`);
+  const sel = $('#langSel'); sel.value = getLang();
+  sel.onchange = () => setLang(sel.value);
+}
+function koOnlyNote(view) {
+  if (getLang() === 'ko' || !current || TRANSLATED.has(current.id)) return;
+  view.insertAdjacentHTML('afterbegin', `<p class="note-line ko-only" role="note">${icon('info')}<span>${esc(KO_ONLY[getLang()])}</span></p>`);
+}
+bus.on('lang', () => {
+  $('#langSel').value = getLang(); $('label[for="langSel"]').textContent = tr(UI.langLabel);
+  buildNav();
+  rerender();
+});
 
 /* ---------- 드로어 열고 닫기 ---------- */
 function setNav(open) {
@@ -85,7 +104,7 @@ function rerender() {
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
   view.innerHTML = '';
   cleanup = current.render(view, { go: id => { location.hash = '#/' + id; } }) || null;
-  hydrateIcons(view); main.scrollTop = top;
+  koOnlyNote(view); hydrateIcons(view); main.scrollTop = top;
   if (active) document.getElementById(active)?.focus({ preventScroll: true });
 }
 
@@ -125,6 +144,7 @@ function navigate() {
   view.className = 'view' + (route.wide ? ' wide' : '');
   main.appendChild(view);
   cleanup = route.render(view, { go: id => { location.hash = '#/' + id; } }) || null;
+  koOnlyNote(view);
   hydrateIcons(view);
   main.scrollTop = 0;
 
@@ -154,7 +174,9 @@ bus.on('settings', ({ key }) => {
 /* ---------- 시작 ---------- */
 document.documentElement.dataset.motion = settings.reduceMotion ? 'reduce' : '';
 $('.skip').addEventListener('click', e => { e.preventDefault(); main.focus(); });
+applyHtmlLang();
 hydrateIcons(document);
+buildLang();
 buildNav();
 mountPlayer($('#player'));
 window.addEventListener('hashchange', navigate);

@@ -9,6 +9,7 @@ import { session, bus } from '../store.js';
 import { getAccount, setName, cancelSub, toFree, resetDemo, daysLeft, fmtDay } from '../data/account.js';
 import { currentProfile } from './difficulty.js';
 import { LEVELS, EXPERIENCE, WEAK } from '../analysis/difficulty.js';
+import { LANGS, getLang, setLang } from '../i18n.js';
 
 const API = () => {
   const w = window;
@@ -63,8 +64,8 @@ export function render(el) {
         <label class="switch"><input type="checkbox" data-set="follow" ${settings.follow ? 'checked' : ''}><span class="track"></span><span class="sr-only">재생 위치 따라가기</span></label></div>
       <div class="set-row"><div><b>움직임 줄이기</b><small>화면 전환과 패널 애니메이션을 꺼요. 기기의 '동작 줄이기' 설정도 자동으로 따라요.</small></div>
         <label class="switch"><input type="checkbox" data-set="reduceMotion" ${settings.reduceMotion ? 'checked' : ''}><span class="track"></span><span class="sr-only">움직임 줄이기</span></label></div>
-      <div class="set-row"><div><b>언어</b><small>지금은 한국어만 제공해요. 영어 · 중국어는 이전 홈페이지(classic)에서 볼 수 있어요.</small></div>
-        <select class="select set-select" aria-label="언어" disabled><option>한국어</option></select></div>
+      <div class="set-row"><div><b>언어 · Language</b><small>상단 메뉴 · Home · 요금제는 한국어 · English · 中文 · 日本語로 볼 수 있어요. 나머지 화면은 아직 한국어로만 제공돼요.</small></div>
+        <select class="select set-select" aria-label="언어 · Language" data-lang>${LANGS.map(l => `<option value="${l.id}" ${l.id === getLang() ? 'selected' : ''}>${l.label}</option>`).join('')}</select></div>
     </section>
     <section class="surface">
       <div class="surface-head"><h2>소리</h2></div>
@@ -102,6 +103,7 @@ export function render(el) {
   $('[data-cancel]', el).onclick = () => { cancelSub(); toast('구독 해지를 시뮬레이션했어요. 만료일까지 이용할 수 있어요.'); again(); };
   $('[data-free]', el).onclick = () => { toFree(); toast('FREE 요금제로 전환했어요.'); again(); };
   $('[data-resetdemo]', el).onclick = async () => { const ok = await dialog({ title: '데모 상태를 초기화할까요?', body: '<p>요금제 · 모의 결제 내역 · 이용권 등록 내역이 초기화돼요. 프로젝트와 녹음은 지워지지 않아요.</p>', actions: [{ label: '초기화', value: true, kind: 'primary' }] }); if (ok) { resetDemo(); toast('데모 상태를 초기화했어요.'); again(); } };
+  const ls = el.querySelector('[data-lang]'); if (ls) ls.onchange = () => setLang(ls.value);
   el.querySelectorAll('[data-set]').forEach(inp => inp.onchange = () => { setSetting(inp.dataset.set, inp.checked); toast('설정을 저장했어요.'); });
   const vol = $('[data-vol]', el), out = $('[data-vol-out]', el);
   paintRange(vol);

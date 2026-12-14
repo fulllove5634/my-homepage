@@ -45,8 +45,8 @@ export function render(el) {
   </div>
 
   <section class="surface block">
-    <div class="surface-head">${icon('film')}<h2>브랜드 필름</h2><span class="grow"></span><span class="dim small">15초 · 1920×1080</span></div>
-    <div class="surface-body"><video class="about-video" src="MeloMR_showreel.mp4" poster="MeloMR_poster.jpg" controls playsinline preload="none" aria-label="MeloMR 브랜드 필름"></video></div>
+    <div class="surface-head">${icon('film')}<h2>브랜드 필름</h2><span class="grow"></span><span class="dim small">15초 · 1920×1080 · 모션그래픽</span></div>
+    <div class="surface-body"><video class="about-video" src="MeloMR_promo_15s.mp4" poster="MeloMR_promo_poster.jpg" controls playsinline preload="none" aria-label="MeloMR 홍보 영상 (15초 모션그래픽)"></video></div>
   </section>
 
   <section class="surface block">

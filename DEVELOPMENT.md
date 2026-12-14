@@ -43,7 +43,7 @@ AI 음악 코칭 플랫폼 MeloMR 2.0의 진행 상황, 기술 결정, 수정 �
 
 ## 보존 대상 (경로 변경 금지)
 
-`index.html`(주소), `classic.html`, `chord-challenge/`, `tour.html`, `promo.html`, `MeloMR_showreel.mp4`, `MeloMR_poster.jpg`, `studio.jpg`, `PretendardVariable.subset.woff2`, `InterNum.woff2`
+`index.html`(주소), `classic.html`, `chord-challenge/`, `tour.html`, `promo.html`, `MeloMR_showreel.mp4`, `MeloMR_poster.jpg`, `MeloMR_promo_15s.mp4`, `MeloMR_promo_poster.jpg`, `studio.jpg`, `PretendardVariable.subset.woff2`, `InterNum.woff2`
 
 ## 코드 구조 (STEP 03 기준)
 
@@ -353,3 +353,12 @@ STEP 04 이후 추가 예정 위치: `assets/js/arrange/`, `assets/js/coach/`, `
 - `data/account.js`: 로컬 프로필/데모 구독(localStorage `melomr2.account`). 모의 결제(청구 없음), 데모 이용권 코드(`MELOMR-DEMO-PRO30/90`, 중복 방지), 해지 시뮬레이션, FREE 전환, 데모 초기화. 어떤 핵심 기능도 PRO로 막지 않음.
 - Pricing(FREE/PRO/TEAM 비교·수익 구조·7단계 모의 결제·이용권 등록), Settings(계정·구독), Home/About/Help 최종 문구, features.js 갱신, '준비 중' → 구현 완료 또는 '출시 예정'.
 - 한계: 실제 로그인·서버·결제 없음(데모), TEAM 기능은 출시 예정, 이용권 코드는 데모용(외부 판매 채널 미연동).
+
+## 2026-12-14 — 요금제 · 이용권 개편, 4개 국어, 바로가기 버튼, 홍보 영상 교체
+- **가격·구성**: 기존 홈페이지(main 브랜치 `index.html`, 라이브 사이트) 요금제 기준으로 맞춤. FREE 0원 / PRO 월 9,900원 · 시즌(3개월, 자동 갱신 없음) 26,900원 · 연 99,000원 / TEAM(최대 5명) 월 39,900원 · 시즌 107,900원 · 연 399,000원(기능 출시 예정, 구매 버튼 비활성) / 5곡 이용권 4,900원(곡당 980원, 30일). 결제 주기 전환(월간 · 시즌 · 연간)과 월 환산가 표시.
+- `data/account.js`: `PRODUCTS`(pro_month · pro_season · pro_year · ticket5)와 `mockPay(key)`로 상품별 모의 결제(기간 30/90/365일, 이용권은 `tickets`에 기록). 여전히 실제 청구 · 금융정보 수집 없음. `redeem()`에 `why`(empty · unknown · used) 추가.
+- **다국어**: `assets/js/i18n.js`(한국어 · English · 中文 · 日本語, localStorage `melomr2.lang`, `<html lang>` 갱신, bus `lang` 이벤트). 상단 언어 선택 · Settings 언어 선택 작동. 번역 범위: 사이드바/하단 탭 메뉴, Home, Pricing 전체(모의 결제 · 이용권 등록 포함). 나머지 화면은 한국어이며, 다른 언어일 때 "이 화면은 한국어만 제공" 안내를 띄움.
+- **바로가기**: Home 하단 "더 둘러보기"에 관광 페이지 보기(`tour.html`) · 홍보 영상 보기(`promo.html`) · 화음 게임 하기 버튼, 사이드바 하단에도 링크 추가(기존 홈페이지와 같은 대상).
+- **홍보 영상**: 새 15초 모션그래픽 `MeloMR_promo_15s.mp4`(1920×1080, 4.7MB)와 마지막 장면 포스터 `MeloMR_promo_poster.jpg`를 Home · About에 연결. 기존 `MeloMR_showreel.mp4` · `MeloMR_poster.jpg`는 `classic.html`이 쓰고 있어 삭제하지 않고 보존.
+- 테스트(Playwright Chromium, 2026-12-14): 언어 전환 · 유지(새로고침) · 가격 3주기 · PRO 연간/이용권 모의 결제 · 데모 코드 영어 메시지 · Settings 언어 · About 영상 · 12개 화면 순회 · iPhone 13 가로 넘침 없음, 38/38 통과, 콘솔 오류 0.
+- 한계: 헤더의 프로젝트 상태 칩 · 프로필 · 하단 플레이어 문구와 Studio~Help 화면은 아직 한국어. 영어 · 중국어 · 일본어 문구는 원어민 검수를 받지 않음. 기존 홈페이지의 "가입 시 1일 무료체험"은 2.0에 로그인이 없어 넣지 않음.
