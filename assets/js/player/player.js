@@ -22,7 +22,7 @@ const subs = new Set();
 export const player = {
   ctx: null, master: null, source: null,
   state: 'empty', loading: null, offset: 0, startedAt: 0, segEnd: 0, stopFn: null,
-  loop: false, rangeOnly: false, range: null, muted: false, raf: 0, endTimer: 0,
+  rate: 1, loopCount: 0, loop: false, rangeOnly: false, range: null, muted: false, raf: 0, endTimer: 0,
 
   on(fn) { subs.add(fn); return () => subs.delete(fn); },
   listenerCount() { return subs.size; },
@@ -81,7 +81,7 @@ export const player = {
 
   time() {
     if (!this.source) return 0;
-    if (this.state === 'playing' && this.ctx) return Math.max(0, Math.min(this.segEnd, this.offset + (this.ctx.currentTime - this.startedAt)));
+    if (this.state === 'playing' && this.ctx) return Math.max(0, Math.min(this.segEnd, this.offset + Math.max(0, this.ctx.currentTime - this.startedAt) * this.rate));
     return this.offset;
   },
   play() {
@@ -96,11 +96,11 @@ export const player = {
     if (!ctx) return;
     const [, hi] = this.bounds();
     const when = ctx.currentTime + 0.04;
-    try { this.stopFn = this.source.start(ctx, this.master, this.offset, hi, when); }
+    try { this.stopFn = this.source.start(ctx, this.master, this.offset, hi, when, this.rate); }
     catch (e) { console.error(e); toast('재생을 시작하지 못했어요.'); this.state = 'paused'; this.emit(); return; }
     this.startedAt = when; this.segEnd = hi; this.state = 'playing';
     clearTimeout(this.endTimer);
-    this.endTimer = setTimeout(() => this.checkEnd(), Math.max(0, (hi - this.offset) * 1000 + 80));
+    this.endTimer = setTimeout(() => this.checkEnd(), Math.max(0, (hi - this.offset) / this.rate * 1000 + 80));
     this.emit(); this.tick();
   },
   pause() { if (this.state !== 'playing') return; this.offset = this.time(); this.halt(); this.state = 'paused'; this.emit(); },
@@ -125,8 +125,51 @@ export const player = {
     if (this.time() < this.segEnd - 0.01) { this.endTimer = setTimeout(() => this.checkEnd(), 30); return; }
     const [lo] = this.bounds();
     this.halt(); this.offset = lo;
-    if (this.loop) { this.restart(); return; }
+    if (this.loop) { this.loopCount++; this.restart(); return; }
     this.state = 'paused'; this.emit();
+  },
+  /* 재생 속도 0.5~1.2배. MIDI는 음 길이만 바꾸고(음높이 유지), MP3 · WAV는 음정을 유지하는 시간 늘이기로 처리 */
+  setRate(r) {
+    r = Math.max(0.5, Math.min(1.2, Math.round(r * 100) / 100)); if (r === this.rate) return;
+    const was = this.state === 'playing', t = this.time(); this.rate = r;
+    if (was) { this.halt(); this.offset = t; this.restart(); } else this.emit();
+    this.metroResync();
+  },
+  /* ---- 메트로놈: 재생 위치(음악 시간) 기준으로 박자를 예약하므로 속도를 바꿔도 소리와 화면이 어긋나지 않음 ---- */
+  metro: { on: false, bpm: 100, beats: 4, vol: 0.6, beat: -1, lead: 0 },
+  metroResync() { this._mNext = null; },
+  setMetro(patch) { Object.assign(this.metro, patch); this.metroResync(); this.ensureMetroTimer(); this.emit(); },
+  ensureMetroTimer() {
+    const need = this.metro.on;
+    if (need && !this._mTimer) { this.context(); if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); this._mTimer = setInterval(() => this.metroTick(), 25); }
+    if (!need && this._mTimer) { clearInterval(this._mTimer); this._mTimer = 0; this._mNext = null; }
+  },
+  metroTick() {
+    const m = this.metro, ctx = this.ctx; if (!m.on || !ctx) return;
+    const spb = 60 / m.bpm;                         // 음악 시간 기준 한 박 길이
+    const playing = this.state === 'playing' && this.source;
+    const horizon = ctx.currentTime + 0.12;
+    if (!this._mNext || this._mNext.playing !== !!playing || (playing && this._mNext.sa !== this.startedAt)) {
+      if (playing) { const cur = this.time(); const first = Math.ceil(cur / spb - 1e-6) ; this._mNext = { playing: true, sa: this.startedAt, idx: first }; }
+      else this._mNext = { playing: false, at: ctx.currentTime + 0.06, idx: 0 };
+    }
+    const n = this._mNext;
+    for (let guard = 0; guard < 8; guard++) {
+      let when, idx = n.idx;
+      if (n.playing) { const musicT = idx * spb; if (musicT >= this.segEnd - 0.01) break; when = this.startedAt + (musicT - this.offset) / this.rate; if (when < ctx.currentTime - 0.02) { n.idx++; continue; } }
+      else { when = n.at; }
+      if (when > horizon) break;
+      this.click(when, idx % m.beats === 0);
+      if (n.playing) n.idx++; else { n.at += spb / this.rate; n.idx++; }
+      setTimeout(() => { m.beat = idx % m.beats; this.emit(); }, Math.max(0, (when - ctx.currentTime) * 1000));
+    }
+  },
+  click(when, accent) {
+    const ctx = this.ctx, o = ctx.createOscillator(), g = ctx.createGain(), v = this.metro.vol * (accent ? 1 : 0.65);
+    o.frequency.value = accent ? 1568 : 1047; o.type = 'square';
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(Math.max(0.001, v * 0.5), when + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
+    o.connect(g).connect(ctx.destination); o.start(when); o.stop(when + 0.06);
+    this.clicks = (this.clicks || 0) + 1;
   },
   setLoop(v) { this.loop = v; this.emit(); },
   setVolume(v) { setSetting('volume', v); this.muted = false; this.applyVolume(); this.emit(); },

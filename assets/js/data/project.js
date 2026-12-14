@@ -194,6 +194,11 @@ export function setCoaching(c, { silent = false } = {}) {
   const p = session.project; if (!p) return;
   p.coaching = c; p.updatedAt = Date.now(); autosave(); if (!silent) touched();
 }
+/* Practice 연습 기록 · 계획 진행 · (STEP 08) 녹음 기록 목록. 원본 음악은 바꾸지 않음 */
+export function setPractice(v, { silent = false } = {}) {
+  const p = session.project; if (!p) return;
+  p.practice = v; p.updatedAt = Date.now(); autosave(); if (!silent) touched();
+}
 export function setName(name) {
   const p = session.project; if (!p) return;
   const v = String(name || '').trim().slice(0, 80);
@@ -230,7 +235,7 @@ export function autosave() {
   clearTimeout(autoTimer);
   autoTimer = setTimeout(async () => {
     if (!session.project || session.project.id !== p.id) return;
-    try { p.savedAt = Date.now(); await db.update(p.id, { name: p.name, selection: p.selection, position: p.position, difficulty: p.difficulty, coaching: p.coaching, arrangements: p.arrangements, arrActive: p.arrActive, arrHistory: p.arrHistory, updatedAt: p.updatedAt, savedAt: p.savedAt }); touched(); }
+    try { p.savedAt = Date.now(); await db.update(p.id, { name: p.name, selection: p.selection, position: p.position, difficulty: p.difficulty, coaching: p.coaching, practice: p.practice, arrangements: p.arrangements, arrActive: p.arrActive, arrHistory: p.arrHistory, updatedAt: p.updatedAt, savedAt: p.savedAt }); touched(); }
     catch (e) { session.saveError = e.message; touched(); }
   }, 600);
 }

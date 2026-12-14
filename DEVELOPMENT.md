@@ -337,3 +337,8 @@ STEP 04 이후 추가 예정 위치: `assets/js/arrange/`, `assets/js/coach/`, `
 - Practice: "AI Coach 연습 계획" 카드(단계별 구간 반복). 재생 속도 조절은 아직 없어 권장 속도는 텍스트로만 표시(STEP 07).
 - 한계: 외부 LLM 없음(규칙 기반), 실제 연주 녹음·평가 없음, 속도/반복은 검증된 절대 기준이 아닌 권장값. MP3/WAV는 편곡본 없음.
 - 검증: `node tools/eval/evalCoach.mjs` + Playwright(레벨별 차이, 계획 합계, 질문, 편곡 후 코칭, 저장→복원, 모바일).
+
+## STEP 07 — 개인 맞춤형 연습 모드
+- `player.js`: 재생 속도(`setRate` 0.5~1.2), 반복 횟수(`loopCount`), 메트로놈(`setMetro`, 음악 시간 기준 예약 → 속도 변경에도 소리·화면 일치). MIDI는 음 길이만 조정(음높이 유지), MP3/WAV는 WSOLA 시간 늘이기(`audio-source.js stretchBuffer`, 음정 유지·속도별 캐시).
+- `views/practice.js` 재작성: 원본/편곡본 전환(STEP 05 옵션으로 실제 편곡 재생성), 마디 단위 구간 선택, 구간 반복+목표 반복 횟수, 어려운 구간 추천(STEP 06 engine), AI Coach 연습 계획 단계 적용·완료 체크·진행률, 연습 시간 측정, 최근 기록. 저장: `project.practice = {sessions[], done{}, planKey}` (`setPractice`).
+- 한계: 연습 시간/완료 체크는 연습량 기록이며 연주 정확도 측정이 아님. MP3/WAV 속도 변경은 시간 늘이기라 약한 울림이 생길 수 있음.

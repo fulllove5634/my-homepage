@@ -16,7 +16,7 @@ export function createMidiSource({ id, name, midi, muted = new Set() }) {
     kind: 'MIDI 합성음 · 실제 악기 소리 아님',
     duration: midi.duration,
     muted,
-    start(ctx, dest, offset, end = midi.duration, when = ctx.currentTime + 0.05) {
+    start(ctx, dest, offset, end = midi.duration, when = ctx.currentTime + 0.05, rate = 1) {
       const bus = ctx.createGain(); bus.gain.value = 0.9;
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
@@ -27,7 +27,7 @@ export function createMidiSource({ id, name, midi, muted = new Set() }) {
       let i = 0;
       while (i < notes.length && notes[i].time < offset) i++;
       const carry = notes.slice(0, i).filter(n => n.soundEnd > offset + 0.02);
-      const toCtx = t => when + (t - offset);
+      const toCtx = t => when + (t - offset) / rate;   // 재생 속도: 음 길이만 늘이고 음높이는 그대로
 
       function voice(n, st) {
         if (muted.has(n.track)) return;
@@ -48,7 +48,7 @@ export function createMidiSource({ id, name, midi, muted = new Set() }) {
         } else {
           const f = hz(n.pitch);
           const late = st < offset ? offset - st : 0;   // 중간부터 이어 재생하면 감쇠된 크기로 시작
-          const decay = 1.6 + 2.2 * Math.max(0, (n.pitch - 48) / 48);
+          const decay = (1.6 + 2.2 * Math.max(0, (n.pitch - 48) / 48)) * rate;
           const peak = 0.16 * vel * Math.exp(-late * decay * 0.5) + 0.0005;
           [['triangle', 1, 1], ['sine', 2, 0.35], ['sine', 3, 0.12]].forEach(([type, k, w]) => {
             const o = ctx.createOscillator(), og = ctx.createGain();
@@ -68,7 +68,7 @@ export function createMidiSource({ id, name, midi, muted = new Set() }) {
       carry.forEach(n => voice(n, n.time));
       let timer = 0, done = false;   // (짧은 구간은 첫 호출에서 끝나므로 timer를 먼저 선언)
       function schedule() {
-        const horizon = offset + (ctx.currentTime - when) + LOOKAHEAD;
+        const horizon = offset + (ctx.currentTime - when) * rate + LOOKAHEAD * rate;
         while (i < notes.length && notes[i].time < horizon && notes[i].time < end) { voice(notes[i], notes[i].time); i++; }
         if (i >= notes.length || notes[i].time >= end) { done = true; clearInterval(timer); }
       }
