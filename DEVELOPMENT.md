@@ -348,3 +348,8 @@ STEP 04 이후 추가 예정 위치: `assets/js/arrange/`, `assets/js/coach/`, `
 - 녹음 시작/일시정지/재개/종료/취소, 입력 레벨(실제 AnalyserNode), 재생·이름 변경·메모·다운로드·삭제, 원본/편곡본/내 연주 개별 재생(정밀 동기화 아님을 명시), 자기평가(5항목+추가 연습+메모) → `coach/selfeval.js`가 AI Coach 다음 연습 추천에 반영(AI 평가 아님).
 - 마이크는 '녹음 시작' 클릭 때만 켜지고 종료/취소/오류/페이지 이탈 시 해제. 서버 전송 없음.
 - 검증: Playwright 가상 마이크(`--use-fake-device-for-media-stream`)로 확인. 실제 기기 마이크는 미검증.
+
+## STEP 09 — 요금제 · 모의 결제 · 최종 정리
+- `data/account.js`: 로컬 프로필/데모 구독(localStorage `melomr2.account`). 모의 결제(청구 없음), 데모 이용권 코드(`MELOMR-DEMO-PRO30/90`, 중복 방지), 해지 시뮬레이션, FREE 전환, 데모 초기화. 어떤 핵심 기능도 PRO로 막지 않음.
+- Pricing(FREE/PRO/TEAM 비교·수익 구조·7단계 모의 결제·이용권 등록), Settings(계정·구독), Home/About/Help 최종 문구, features.js 갱신, '준비 중' → 구현 완료 또는 '출시 예정'.
+- 한계: 실제 로그인·서버·결제 없음(데모), TEAM 기능은 출시 예정, 이용권 코드는 데모용(외부 판매 채널 미연동).

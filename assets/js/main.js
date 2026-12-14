@@ -8,6 +8,7 @@ import { bus, settings, setSetting, projectStatus, session } from './store.js';
 import { mountPlayer } from './player/player.js';
 import { restoreLast } from './data/project.js';
 import { ROUTES, GROUPS } from './routes.js';
+import { getAccount } from './data/account.js';
 
 const app = $('#app'), main = $('#main'), panel = $('#panel'), scrim = $('#scrim');
 const mqTablet = matchMedia('(max-width:1199px)'), mqMobile = matchMedia('(max-width:767px)');
@@ -22,7 +23,7 @@ function buildNav() {
         <li><a class="nav-link" href="#/${r.id}" data-route="${r.id}">${icon(r.icon)}<span>${r.title}</span><span class="ko">${r.ko}</span></a></li>`).join('')}
       </ul>
     </div>`).join('') + `
-    <div class="sidebar-foot">MeloMR 2.0 · 개발 중<br><a href="classic.html">이전 홈페이지 보기</a></div>`;
+    <div class="sidebar-foot">MeloMR 2.0 · 대학 창업과제 프로토타입<br><a href="classic.html">이전 홈페이지 보기</a></div>`;
   const tabs = ['home', 'studio', 'analysis', 'coach'];
   $('#tabbar').innerHTML = tabs.map(id => { const r = ROUTES.find(x => x.id === id); return `<a class="tab-link" href="#/${id}" data-route="${id}">${icon(r.icon)}<span>${r.title}</span></a>`; }).join('') +
     `<button class="tab-link" type="button" data-open-nav aria-controls="sidebar">${icon('menu')}<span>메뉴</span></button>`;
@@ -144,6 +145,8 @@ function navigate() {
 
 /* 다른 화면에서 패널 내용을 갱신할 때 */
 bus.on('panel', () => renderPanelBody());
+function paintProfile() { const a = getAccount(), t = document.querySelector('.profile-text'); if (t) t.innerHTML = `<b>${esc(a.name || '게스트')}</b><small>로컬 프로필 · ${a.plan === 'pro' ? 'PRO(데모)' : 'FREE'}</small>`; }
+bus.on('account', paintProfile); paintProfile();
 bus.on('settings', ({ key }) => {
   if (key === 'reduceMotion' || key === '*') document.documentElement.dataset.motion = settings.reduceMotion ? 'reduce' : '';
 });

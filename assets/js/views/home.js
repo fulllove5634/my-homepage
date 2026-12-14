@@ -5,25 +5,27 @@ import { openExample } from '../data/project.js';
 import { bus } from '../store.js';
 
 const SERVICES = [
-  { icon: 'analysis', en: 'Music Analysis', ko: '음악 분석', desc: '곡의 빠르기 · 조성 · 코드 · 구조와 구간별 연주 난이도를 보여 줘요.', now: '지금 가능: 코드 이름을 입력한 코드 진행 분석', live: true, to: 'analysis' },
-  { icon: 'arrange', en: 'Smart Arrange', ko: '맞춤형 편곡', desc: '원곡 멜로디는 지키고, 막히는 구간만 내 실력에 맞게 쉽게 바꿔요.', now: '준비 중 · Studio에서 고른 구간을 그대로 이어받아요', to: 'arrange' },
-  { icon: 'coach', en: 'AI Music Coach', ko: 'AI 연주 코칭', desc: '"더 부드럽게" 같은 표현을 강약 · 터치 · 페달 · 프레이징으로 풀어 줘요.', now: '준비 중 · 요청 입력 화면만 미리 볼 수 있어요', to: 'coach' },
-  { icon: 'practice', en: 'Practice Mode', ko: '연습 모드', desc: '어려운 구간을 반복하고 속도를 낮춰 익힌 뒤 내 연주를 비교해요.', now: '지금 가능: Studio에서 A-B 구간 반복 재생', live: true, to: 'practice' }
+  { icon: 'analysis', en: 'Music Analysis', ko: '음악 분석 · 개인별 난이도', desc: 'BPM · 조성 · 코드와 마디별 난이도를 계산하고, 음악 자체의 난이도와 내가 느끼는 난이도를 나눠 보여 줘요.', now: '이용 가능 · MIDI는 음표 기반, MP3 · WAV는 추정', live: true, to: 'analysis' },
+  { icon: 'arrange', en: 'Smart Arrange', ko: '맞춤형 부분 편곡', desc: '주요 멜로디와 나머지 구간은 그대로 두고, 어려운 구간만 내 수준에 맞게 쉽게 바꿔요. 편곡 전후 난이도도 다시 계산해요.', now: '이용 가능 · MIDI만 실제 편곡 / MP3 · WAV는 편곡 제안', live: true, to: 'arrange' },
+  { icon: 'coach', en: 'AI Music Coach', ko: '개인 맞춤형 코칭', desc: '내 분석 결과로 어디를 어떻게 연습할지 알려 줘요. 생성형 AI가 아니라 분석 데이터로 답하는 규칙 기반 코칭이에요.', now: '이용 가능 · 규칙 기반 코칭', live: true, to: 'coach' },
+  { icon: 'practice', en: 'Practice & Record', ko: '연습 · 녹음', desc: '재생 속도 50~120% · 메트로놈 · 구간 반복으로 연습하고, 내 연주를 녹음해 원곡과 번갈아 들어요.', now: '이용 가능 · 녹음은 이 기기에만 저장', live: true, to: 'practice' }
 ];
+const FLOW7 = [['upload', '음악 업로드', 'studio'], ['analysis', '음악 분석', 'analysis'], ['target', '개인별 난이도 진단', 'analysis'], ['arrange', '맞춤형 부분 편곡', 'arrange'], ['coach', 'AI Coach', 'coach'], ['practice', '개인 맞춤형 연습', 'practice'], ['mic', '연주 녹음 · 기록', 'practice']];
+const DIFFS = [['음악 난이도 ≠ 내 난이도', '곡 자체의 난이도와, 내 수준에서 느끼는 난이도를 따로 계산해요.'], ['내 수준에 맞는 분석', '연주 수준 · 경험 · 어려운 요소를 입력하면 같은 곡도 사람마다 다르게 진단해요.'], ['어려운 곳만 편곡', '막히는 구간만 골라 쉽게 바꾸고, 멜로디와 나머지 구간은 그대로 둬요.'], ['실제 데이터로 비교', '편곡 전후를 같은 분석 엔진으로 다시 계산해 난이도 변화를 보여 줘요.'], ['분석에서 연습까지 하나로', '분석 · 편곡 · 코칭 · 연습 · 녹음이 같은 프로젝트로 이어져요.'], ['솔직한 AI Coach', '규칙 기반 코칭임을 밝히고, 측정하지 않은 값은 만들어 내지 않아요.']];
 
 export function render(el) {
   el.innerHTML = `
   <section class="hero">
     <div class="hero-copy">
-      <div class="hero-kicker">AI Music Analysis &amp; Coaching Studio</div>
-      <h1 class="hero-title" lang="en">Your Music.<br><span>Your Expression.</span></h1>
-      <p class="hero-lead">음악을 이해하고, 나에게 맞게 편곡하고, 나만의 표현으로 연주하세요.</p>
+      <div class="hero-kicker">MeloMR · AI 기반 개인 맞춤형 음악 분석 · 편곡 · 연습 플랫폼</div>
+      <h1 class="hero-title">음악의 기준은,<br><span>당신.</span></h1>
+      <p class="hero-lead">음악을 이해하고, 나에게 맞게 편곡하고, 내 수준에 맞게 연습하세요.</p>
       <p class="hero-sub">음악에 나를 맞추는 것이 아니라, 나에게 음악을 맞추다.</p>
       <div class="hero-ctas">
         <a class="btn btn-primary btn-lg" href="#/studio">${icon('upload')}음악 분석 시작하기</a>
         <button class="btn btn-secondary btn-lg" type="button" data-try>${icon('music')}예제로 체험하기</button>
       </div>
-      <p class="hero-status">${icon('info')}<span>음악 파일 불러오기 · 실제 파형과 피아노롤 · 구간 반복 재생 · 이 기기에 저장은 지금 쓸 수 있어요. 음원 분석 · 편곡 · AI 코칭은 준비 중이에요.</span></p>
+      <p class="hero-status">${icon('info')}<span>대학 디지털 창업실무 과제용 프로토타입이에요. 예제 MIDI로 분석 → 편곡 → 코칭 → 연습 → 녹음까지 회원가입 · 결제 없이 체험할 수 있어요. PRO 결제는 모의(데모)이며 실제 청구가 없어요.</span></p>
     </div>
     <figure class="hero-film">
       <video src="MeloMR_showreel.mp4" poster="MeloMR_poster.jpg" controls playsinline preload="none" aria-label="MeloMR 브랜드 필름 (15초)"></video>
@@ -32,12 +34,31 @@ export function render(el) {
   </section>
 
   <section class="home-block">
-    <div class="section-title">작업 흐름<small>하나의 프로젝트로 다섯 단계를 이어 가요</small></div>
-    ${flowBar('')}
+    <div class="section-title">서비스 흐름<small>하나의 프로젝트로 분석부터 연습 · 녹음까지 이어 가요</small></div>
+    <ol class="flow7">${FLOW7.map(([ic, k, to]) => `<li><a href="#/${to}" style="display:flex;gap:6px;align-items:center;color:inherit">${icon(ic)}<span>${k}</span></a></li>`).join('')}</ol>
+    <div style="margin-top:12px">${flowBar('')}</div>
   </section>
 
   <section class="home-block">
-    <div class="section-title">지금 바로 쓸 수 있는 기능</div>
+    <div class="section-title">MeloMR의 차별점</div>
+    <div class="diff-grid">${DIFFS.map(([t, d]) => `<div><h3>${t}</h3><p class="small muted">${d}</p></div>`).join('')}</div>
+  </section>
+
+  <section class="home-block">
+    <div class="section-title">MIDI와 MP3 · WAV, 무엇이 다를까요?<small>실제로 구현된 범위를 정확히 안내해요</small></div>
+    <section class="surface"><div class="table-wrap"><table class="table">
+      <thead><tr><th></th><th>MIDI</th><th>MP3 · WAV</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">분석</th><td>실제 음표로 계산 (코드 · 리듬 · 음역 · 동시 음 · 양손)</td><td>소리에서 BPM · 조성 · 코드를 추정 (정확한 음표는 알 수 없음)</td></tr>
+        <tr><th scope="row">맞춤형 편곡</th><td><b>실제 MIDI 음표를 바꿔 편곡</b> · 편곡본 재생 · .mid 다운로드</td><td>편곡 파일은 만들지 않고 <b>코드 간소화 제안</b>만 제공</td></tr>
+        <tr><th scope="row">연습 속도</th><td>음높이 유지, 합성음으로 재생</td><td>음정 유지 시간 늘이기 (약한 울림 가능)</td></tr>
+      </tbody>
+    </table></div></section>
+    <p class="note-line" style="margin-top:12px">${icon('info')}<span>AI Coach는 생성형 AI가 연결되어 있지 않은 <b>규칙 기반 개인 맞춤형 코칭</b>이에요. 녹음한 연주의 음정 · 리듬을 분석하지는 않고, 내가 직접 입력한 자기평가를 반영해요.</span></p>
+  </section>
+
+  <section class="home-block">
+    <div class="section-title">바로 쓸 수 있는 기능</div>
     <div class="quick">
       <a class="quick-item" href="#/studio">
         <span class="quick-ico">${icon('wave')}</span>
@@ -49,7 +70,7 @@ export function render(el) {
       </a>
       <a class="quick-item" href="#/analysis">
         <span class="quick-ico">${icon('analysis')}</span>
-        <span class="quick-text"><b>코드 진행 분석</b><small>코드 이름으로 화성 기능 · 난이도 계산</small></span>
+        <span class="quick-text"><b>음악 분석 · 난이도 진단</b><small>BPM · 조성 · 코드와 마디별 난이도</small></span>
       </a>
       <a class="quick-item" href="#/challenge">
         <span class="quick-ico">${icon('challenge')}</span>

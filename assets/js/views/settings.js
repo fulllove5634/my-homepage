@@ -6,6 +6,9 @@ import { settings, setSetting, resetSettings } from '../store.js';
 import { player } from '../player/player.js';
 import { db, storageEstimate } from '../data/db.js';
 import { session, bus } from '../store.js';
+import { getAccount, setName, cancelSub, toFree, resetDemo, daysLeft, fmtDay } from '../data/account.js';
+import { currentProfile } from './difficulty.js';
+import { LEVELS, EXPERIENCE, WEAK } from '../analysis/difficulty.js';
 
 const API = () => {
   const w = window;
@@ -13,9 +16,9 @@ const API = () => {
     { id: 'audio', name: 'Web Audio', why: '음원 디코딩 · 재생', has: !!(w.AudioContext || w.webkitAudioContext) },
     { id: 'file', name: 'File API', why: '음악 파일 읽기', has: !!(w.File && w.Blob && Blob.prototype.arrayBuffer) },
     { id: 'idb', name: 'IndexedDB', why: '프로젝트 저장', has: !!w.indexedDB },
-    { id: 'worker', name: 'Web Worker', why: '무거운 계산을 따로 처리 (음원 분석 단계에서 사용 예정)', has: !!w.Worker },
-    { id: 'wasm', name: 'WebAssembly', why: '음원 분석 모델 실행 (준비 중)', has: typeof w.WebAssembly === 'object' },
-    { id: 'mic', name: '마이크 녹음', why: '연주 녹음 (준비 중)', has: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && w.MediaRecorder) }
+    { id: 'worker', name: 'Web Worker', why: '무거운 계산을 따로 처리', has: !!w.Worker },
+    { id: 'wasm', name: 'WebAssembly', why: '고급 분석 확장용 (현재 분석은 사용하지 않음)', has: typeof w.WebAssembly === 'object' },
+    { id: 'mic', name: '마이크 녹음', why: '연주 녹음 (Practice)', has: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && w.MediaRecorder) }
   ];
 };
 
@@ -32,11 +35,26 @@ async function probe(id) {
   return null;
 }
 
+function acctHtml() {
+  const a = getAccount(), pr = currentProfile(), pro = a.plan === 'pro', weak = WEAK.filter(w => pr.weak && pr.weak[w.id]).map(w => w.ko);
+  return `<section class="surface" id="account">
+    <div class="surface-head"><h2>내 프로필 · 구독 상태</h2><span class="chip" data-tone="idle">로컬 프로필 · 데모</span></div>
+    <div class="set-row"><div><b>사용자 표시 이름</b><small>이 브라우저에만 저장돼요. 실제 회원가입 · 로그인이 아니에요.</small></div><div class="row"><input class="input" data-name maxlength="20" placeholder="게스트" value="${a.name.replace(/"/g, '&quot;')}" aria-label="표시 이름"><button class="btn btn-secondary btn-sm" type="button" data-savename>저장</button></div></div>
+    <div class="set-row"><div><b>개인 연주 프로필</b><small>${LEVELS.find(l => l.id === pr.level).ko} · 경험 ${EXPERIENCE.find(e => e.id === pr.experience).ko}${weak.length ? ' · 어려운 요소: ' + weak.join(', ') : ''} — 난이도 분석 · AI Coach에 같이 쓰여요.</small></div><a class="btn btn-ghost btn-sm" href="#/analysis">Analysis에서 바꾸기</a></div>
+    <div class="set-row"><div><b>현재 이용 요금제: ${pro ? 'PRO (데모)' : 'FREE'}</b><small>구독 시작일 ${fmtDay(a.startedAt)} · 이용 만료일 ${fmtDay(a.expiresAt)}${pro ? ` (남은 약 ${daysLeft(a)}일)` : ''}${a.canceledAt ? ' · 해지 신청됨(자동 갱신 없음)' : ''}</small></div><a class="btn btn-secondary btn-sm" href="#/pricing">요금제 · 모의 결제</a></div>
+    <div class="set-row"><div><b>모의 결제 내역</b><small>${a.payments.length ? a.payments.map(x => `${fmtDay(x.at)} · ${x.item} ${x.amount.toLocaleString()}원 (${x.note})`).join('<br>') : '없음'}</small></div></div>
+    <div class="set-row"><div><b>이용권 등록 내역</b><small>${a.vouchers.length ? a.vouchers.map(x => `${fmtDay(x.at)} · ${x.code} · ${x.label}`).join('<br>') : '없음'}</small></div></div>
+    <div class="set-row"><div><b>구독 관리 (시뮬레이션)</b><small>실제 결제가 없으므로 해지 · 전환은 이 브라우저의 데모 상태만 바꿔요.</small></div><div class="row"><button class="btn btn-ghost btn-sm" type="button" data-cancel ${pro && !a.canceledAt ? '' : 'disabled'}>구독 해지</button><button class="btn btn-ghost btn-sm" type="button" data-free ${pro ? '' : 'disabled'}>FREE로 전환</button><button class="btn btn-ghost btn-sm danger-t" type="button" data-resetdemo>데모 상태 초기화</button></div></div>
+    <p class="dim small" style="padding:0 18px 14px">이 구독 상태는 데모용 로컬 상태예요. 실제 회원 계정 · 서버 보안 · 결제 보안은 구축되어 있지 않으며, 보안 인증 수단이 아니에요. 프로젝트와 녹음은 이 브라우저에만 저장돼요.</p>
+  </section>`;
+}
+
 export function render(el) {
   const rows = API();
   el.innerHTML = `
   <div class="view-head"><div><div class="eyebrow">Settings</div><h1>환경 설정</h1><p>설정과 프로젝트는 이 기기의 브라우저에만 저장돼요.</p></div></div>
   <div class="settings">
+    ${acctHtml()}
     <section class="surface">
       <div class="surface-head"><h2>화면</h2></div>
       <div class="set-row"><div><b>작업 패널 기본 상태</b><small>PC 화면에서 Studio · Analysis · Arrange · AI Coach를 열 때 오른쪽 패널을 펼쳐 둡니다.</small></div>
@@ -79,6 +97,11 @@ export function render(el) {
     </details>
   </div>`;
 
+  const again = () => render(el);
+  $('[data-savename]', el).onclick = () => { setName($('[data-name]', el).value); toast('표시 이름을 저장했어요.'); };
+  $('[data-cancel]', el).onclick = () => { cancelSub(); toast('구독 해지를 시뮬레이션했어요. 만료일까지 이용할 수 있어요.'); again(); };
+  $('[data-free]', el).onclick = () => { toFree(); toast('FREE 요금제로 전환했어요.'); again(); };
+  $('[data-resetdemo]', el).onclick = async () => { const ok = await dialog({ title: '데모 상태를 초기화할까요?', body: '<p>요금제 · 모의 결제 내역 · 이용권 등록 내역이 초기화돼요. 프로젝트와 녹음은 지워지지 않아요.</p>', actions: [{ label: '초기화', value: true, kind: 'primary' }] }); if (ok) { resetDemo(); toast('데모 상태를 초기화했어요.'); again(); } };
   el.querySelectorAll('[data-set]').forEach(inp => inp.onchange = () => { setSetting(inp.dataset.set, inp.checked); toast('설정을 저장했어요.'); });
   const vol = $('[data-vol]', el), out = $('[data-vol-out]', el);
   paintRange(vol);

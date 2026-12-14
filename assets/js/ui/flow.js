@@ -20,7 +20,7 @@ function state(id) {
   if (id === 'coach') { const c = p.coaching; return p.analysis ? (c && !Array.isArray(c) && (c.plan || (c.history || []).length) ? { label: '코칭 저장됨', tone: 'ok' } : { label: '코칭 가능', tone: 'now' }) : { label: '분석 필요', tone: 'wait' }; }
   const c = p.coaching;
   if (id === 'practice') return c && !Array.isArray(c) && c.practice ? { label: '계획 있음', tone: 'ok' } : { label: p.selection ? '구간 반복 가능' : '구간 필요', tone: 'now' };
-  return { label: '준비 중', tone: 'soon' };
+  return { label: '이용 가능', tone: 'ok' };
 }
 
 export function nextHint() {

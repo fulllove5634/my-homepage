@@ -5,7 +5,7 @@ export function render(el) {
   el.innerHTML = `
   <div class="view-head">
     <div><div class="eyebrow">About</div><h1>MeloMR 소개</h1>
-      <p>AI Music Analysis &amp; Coaching Studio — 음악에 나를 맞추는 것이 아니라, 나에게 음악을 맞추다.</p></div>
+      <p>음악의 기준은, 당신. — 음악에 나를 맞추는 것이 아니라, 나에게 음악을 맞추다.</p></div>
   </div>
 
   <section class="about-hero surface">
@@ -17,6 +17,9 @@ export function render(el) {
       <ul class="about-pillars"><li>${icon('analysis')}<span><b>음악 이해</b>구조 · 코드 · 난이도</span></li><li>${icon('arrange')}<span><b>개인 맞춤 편곡</b>원곡을 지키며 내 실력에 맞게</span></li><li>${icon('coach')}<span><b>연주 표현</b>강약 · 터치 · 페달 · 프레이징</span></li><li>${icon('practice')}<span><b>연습 지원</b>구간 반복 · 기록</span></li></ul>
     </div>
   </section>
+
+  <section class="surface block"><div class="surface-head"><h2>누구를 위한 서비스인가요?</h2></div><div class="surface-body"><ul class="pr-recent"><li><b>취미 · 독학 연주자</b> — 어려운 구간을 찾고 내 수준에 맞게 연습하고 싶은 사람</li><li><b>음악 전공생 · 입시생</b> — 레슨 사이의 연습을 더 정확하게 하고 싶은 사람</li><li><b>음악학원 · 개인 강사 · 교육기관</b> — 학생별 맞춤 자료가 필요한 사람 (TEAM은 출시 예정)</li></ul>
+    <p class="small muted">MeloMR은 대학 디지털 창업실무 과제로 만든 <b>프로토타입</b>이에요. 실제 회원 · 결제 서버는 없고, 운영 중인 회사 · 고객센터 · 사업자 정보도 없어요. 개인 데이터는 이 브라우저에만 저장돼요.</p></div></section>
 
   <div class="about-grid">
     <section class="surface">

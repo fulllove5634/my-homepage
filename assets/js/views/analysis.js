@@ -191,7 +191,7 @@ function progPanel(el) {
     <h3>대리 코드 후보<span class="grow"></span>${badge('symbolic', '규칙표')}</h3>
     <ul class="subs">${subs.map(s => `<li><button class="sub" type="button" data-sub="${esc(s.c)}"><b>${esc(s.c)}</b><span>${esc(s.easy)}</span><small>${esc(s.term)}</small></button></li>`).join('')}</ul>
     <div class="row" style="margin-top:10px"><button class="btn btn-ghost btn-sm" type="button" data-revert ${S.orig ? '' : 'disabled'}>원래 진행으로 되돌리기</button></div>
-    <p class="dim small" style="margin-top:8px">후보를 누르면 이 마디에 적용하고 다시 분석해요. 음원 기반 맞춤 편곡(Arrange)은 준비 중이에요.</p>
+    <p class="dim small" style="margin-top:8px">후보를 누르면 이 마디에 적용하고 다시 분석해요. 맞춤 편곡은 Arrange에서 할 수 있어요.</p>
   </section>`;
   el.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => {
     const chords = [...R.chords]; if (!S.orig) S.orig = S.text;

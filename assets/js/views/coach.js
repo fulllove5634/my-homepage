@@ -119,7 +119,7 @@ export function render(el) {
   /* ---- 3. 우선 연습 구간 TOP ---- */
   function topsHtml() {
     const tops = R.tops;
-    return `<section class="surface block"><div class="surface-head"><h2>우선 연습 구간 TOP ${tops.length}</h2><span class="grow"></span><span class="dim small">마디별 체감 난이도(STEP 04) 순서 · 어렵지 않은 구간은 넣지 않아요</span></div>
+    return `<section class="surface block"><div class="surface-head"><h2>우선 연습 구간 TOP ${tops.length}</h2><span class="grow"></span><span class="dim small">마디별 체감 난이도 순서 · 어렵지 않은 구간은 넣지 않아요</span></div>
       <div class="surface-body">${tops[0].personal < 3.5 ? `<p class="small muted" style="margin-bottom:10px">전체적으로 내 수준에서 큰 부담이 없는 곡이에요. 그래도 상대적으로 가장 신경 쓸 구간을 알려 드려요.</p>` : ''}
         <div class="co-tops">${tops.map(s => `
         <article class="co-top"><div class="co-top-h"><span class="co-rank">${s.rank}</span><div><b>${esc(s.label)} 집중 연습</b><span class="num dim small"> ${fmtPrecise(s.a)}–${fmtPrecise(s.b)}</span></div><span class="grow"></span>${bandTag(s.personal)}<span class="dim small">음악 ${s.music.toFixed(1)}</span></div>
@@ -128,7 +128,7 @@ export function render(el) {
           <div class="co-rec"><div><span>추천 속도</span><b class="num">원곡의 ${s.speed}%</b>${s.bpm ? `<small>${esc(s.bpm)}</small>` : ''}</div><div><span>추천 반복</span><b class="num">${s.reps}회씩</b><small>각 속도 단계마다</small></div><div><span>맞춤형 편곡</span><b>${s.arrange.audioOnly ? '제안만 가능' : s.arrange.recommend ? '추천' : '필요 없음'}</b><small>${s.arrange.audioOnly ? 'MP3 · WAV는 편곡본 없음' : s.arrange.recommend ? esc(s.arrange.directions.slice(0, 2).map(id => ({ chord: '코드 간소화', lh: '왼손 간소화', rh: '오른손 간소화', rhythm: '리듬 간소화', leap: '도약 완화', poly: '동시 음 줄이기' })[id]).join(' · ')) : '연습으로 충분해요'}</small></div></div>
           <details class="co-steps"><summary>단계별 연습 방법</summary><ol>${s.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>
           <div class="df-actions">${actBtn('listen', '듣기', s)}${actBtn('loop', '구간 반복', s)}${actBtn('arrange', s.arrange.audioOnly ? '편곡 제안 보기' : '맞춤형 편곡하기', s)}${actBtn('analysis', '분석 결과 보기', s)}</div></article>`).join('')}</div>
-        <p class="dim small">추천 속도와 반복 횟수는 이 곡의 분석 데이터와 내 프로필로 계산한 MeloMR 권장값이에요. 검증된 절대 기준이 아니니 내 몸 상태에 맞게 조절하세요. 재생 속도 조절은 아직 앱에 없어서, 추천 속도는 메트로놈 앱이나 직접 천천히 치는 기준으로 쓰세요.</p></div></section>`;
+        <p class="dim small">추천 속도와 반복 횟수는 이 곡의 분석 데이터와 내 프로필로 계산한 MeloMR 권장값이에요. 검증된 절대 기준이 아니니 내 몸 상태에 맞게 조절하세요. Practice에서 재생 속도(50~120%)와 메트로놈으로 바로 연습할 수 있어요.</p></div></section>`;
   }
   const actBtn = (id, label, s) => `<button class="btn btn-secondary btn-sm" type="button" data-act="${id}" data-from="${s.from}" data-to="${s.to}">${icon(id === 'listen' ? 'play' : id === 'loop' ? 'repeat' : id === 'arrange' ? 'arrange' : 'analysis')}${label}</button>`;
 
@@ -202,7 +202,7 @@ export function render(el) {
     if (err) { toast(err); return; }
     if (id === 'listen' || id === 'loop') {
       attachSource(); player.setRangeOnly(true); player.setLoop(id === 'loop'); player.seek(r.a); player.play();
-      toast(`${R.tops.find(s => s.from === f) ? R.tops.find(s => s.from === f).label : '선택 구간'}을(를) ${id === 'loop' ? 'A-B 반복' : '재생'}해요. (원곡 속도로 재생돼요)`);
+      toast(`${R.tops.find(s => s.from === f) ? R.tops.find(s => s.from === f).label : '선택 구간'}을(를) ${id === 'loop' ? 'A-B 반복' : '재생'}해요. (Practice에서 속도를 바꿔 연습할 수 있어요)`);
       return;
     }
     const s = R.tops.find(x => x.from === f) || { label: '선택 구간', music: R.d.music, personal: R.d.personal, why: [], priorities: [] };
@@ -250,7 +250,7 @@ export function panel(el) {
   <section class="psec"><h3>코칭 엔진</h3><dl class="kv"><dt>방식</dt><dd>규칙 기반 (생성형 AI 아님)</dd><dt>데이터</dt><dd>이 브라우저 안의 분석 결과</dd><dt>전송</dt><dd>없음 · 외부 API 미사용</dd><dt>버전</dt><dd>${COACH_VERSION}</dd></dl></section>
   <section class="psec"><h3>코칭에 쓰는 데이터</h3><ul class="ar-rules"><li>BPM · 조성 · 박자 · 코드 (Analysis)</li><li>마디별 난이도 · 가장 어려운 구간 (STEP 04)</li><li>내 연주 수준 · 경험 · 어려운 요소</li><li>편곡 전후 재분석 결과 (Arrange)</li><li>현재 선택한 구간</li></ul></section>
   <section class="psec"><h3>질문 기록</h3>${sv && (sv.history || []).length ? `<p class="small">${sv.history.length}개 저장됨 <span class="dim">(프로젝트 저장 시 함께 저장)</span></p><button class="btn btn-ghost btn-sm" type="button" data-clear>기록 지우기</button>` : '<p class="dim small">아직 질문 기록이 없어요.</p>'}
-    <p class="dim small" style="margin-top:8px">연주 녹음 · 연주 평가는 아직 없어요(준비 중). 코칭은 곡 데이터 기반 예상이에요.</p></section>`;
+    <p class="dim small" style="margin-top:8px">연주 녹음은 Practice에서 할 수 있어요. AI가 연주를 분석하지는 않고, 코칭은 곡 데이터와 내가 입력한 자기평가 기반이에요.</p></section>`;
   const c = el.querySelector('[data-clear]');
   if (c) c.onclick = () => { setCoaching({ ...sv, history: [] }); toast('질문 기록을 지웠어요.'); };
 }
