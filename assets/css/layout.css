@@ -20,6 +20,7 @@
 }
 .brand{display:flex;align-items:center;flex:0 0 auto;width:calc(var(--sidebar-w) - 36px)}
 .logo{font-family:var(--logo);font-weight:600;font-size:22px;letter-spacing:-.005em;color:var(--text);line-height:1}
+.brand-mark{width:28px;height:28px;flex:none;margin-right:8px}
 .logo em{font-style:italic;font-weight:500;color:var(--accent-2);margin-left:.03em}
 .brand:hover .logo{color:var(--text)}
 .crumbs{display:flex;align-items:center;gap:8px;min-width:0;flex:1;font-size:var(--fs-md)}
