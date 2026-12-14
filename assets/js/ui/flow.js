@@ -17,6 +17,9 @@ function state(id) {
   if (!p) return { label: '음원 필요', tone: 'wait' };
   if (id === 'analysis') return p.analysis ? { label: '분석 완료', tone: 'ok' } : { label: '분석 전', tone: 'now' };
   if (id === 'arrange') return p.kind === 'midi' ? (p.arrangements && p.arrangements.length ? { label: `편곡 ${p.arrangements.length}개`, tone: 'ok' } : { label: p.analysis ? '편곡 전' : '분석 필요', tone: 'now' }) : { label: '제안만', tone: 'soon' };
+  if (id === 'coach') { const c = p.coaching; return p.analysis ? (c && !Array.isArray(c) && (c.plan || (c.history || []).length) ? { label: '코칭 저장됨', tone: 'ok' } : { label: '코칭 가능', tone: 'now' }) : { label: '분석 필요', tone: 'wait' }; }
+  const c = p.coaching;
+  if (id === 'practice') return c && !Array.isArray(c) && c.practice ? { label: '계획 있음', tone: 'ok' } : { label: p.selection ? '구간 반복 가능' : '구간 필요', tone: 'now' };
   return { label: '준비 중', tone: 'soon' };
 }
 
@@ -27,7 +30,7 @@ export function nextHint() {
   if (!p.selection) return 'Studio에서 연습하거나 바꾸고 싶은 구간을 끌어서 선택해 두면, 이후 분석 · 편곡 · 코칭 · 연습 화면에서 같은 구간을 이어서 씁니다.';
   if (!p.savedAt) return `선택 구간 ${fmtPrecise(p.selection.a)}–${fmtPrecise(p.selection.b)}이 준비됐어요. 프로젝트를 저장하면 새로고침해도 이어서 작업할 수 있어요.`;
   if (!p.analysis) return `선택 구간 ${fmtPrecise(p.selection.a)}–${fmtPrecise(p.selection.b)}이 저장됐어요. 다음은 Analysis에서 음악 분석을 시작해 보세요.`;
-  return `분석이 끝났어요. 선택 구간 ${fmtPrecise(p.selection.a)}–${fmtPrecise(p.selection.b)}의 코드 · 마디 정보는 이후 편곡 · 코칭 · 연습 단계에서 이어서 써요(편곡 · 코칭은 준비 중).`;
+  return `분석이 끝났어요. 선택 구간 ${fmtPrecise(p.selection.a)}–${fmtPrecise(p.selection.b)}의 코드 · 마디 정보는 편곡 · AI Coach · Practice 단계에서 이어서 써요. 다음은 AI Coach에서 맞춤 코칭을 받아 보세요.`;
 }
 
 export function flowBar(current) {

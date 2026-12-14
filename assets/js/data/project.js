@@ -7,7 +7,7 @@
        file{name, ext, format, size, type, lastModified, url?}, info(실제 파일 정보),
        selection{a,b} | null, position, createdAt, updatedAt, savedAt | null,
        midi(MIDI 해석 결과, MIDI만),
-       analysis(STEP 03), difficulty{model,key,profile,result,focus}(STEP 04), arrangements: [], coaching: [], practice: [], recordings: []   ← 이후 단계 자리
+       analysis(STEP 03), difficulty{model,key,profile,result,focus}(STEP 04), arrangements: [], coaching: {version,key,minutes,tops,plan,history[],practice?}(STEP 06), practice: [], recordings: []
      session.media    : 메모리에만 있는 데이터 (저장하지 않음)
        blob(원본 파일), buffer(디코딩된 오디오), midi(해석 결과), waveform(파형 표시용 데이터), source(재생 음원)
      player           : 현재 재생 상태 (player.js)
@@ -189,6 +189,11 @@ export function setArrangements({ arrangements, arrActive, arrHistory }) {
   if (arrHistory) p.arrHistory = arrHistory;
   p.updatedAt = Date.now(); autosave(); touched();
 }
+/* AI Coach 결과 · 연습 계획 · 질문 기록 (원본 음악과 분석 결과는 바꾸지 않음) */
+export function setCoaching(c, { silent = false } = {}) {
+  const p = session.project; if (!p) return;
+  p.coaching = c; p.updatedAt = Date.now(); autosave(); if (!silent) touched();
+}
 export function setName(name) {
   const p = session.project; if (!p) return;
   const v = String(name || '').trim().slice(0, 80);
@@ -225,7 +230,7 @@ export function autosave() {
   clearTimeout(autoTimer);
   autoTimer = setTimeout(async () => {
     if (!session.project || session.project.id !== p.id) return;
-    try { p.savedAt = Date.now(); await db.update(p.id, { name: p.name, selection: p.selection, position: p.position, difficulty: p.difficulty, arrangements: p.arrangements, arrActive: p.arrActive, arrHistory: p.arrHistory, updatedAt: p.updatedAt, savedAt: p.savedAt }); touched(); }
+    try { p.savedAt = Date.now(); await db.update(p.id, { name: p.name, selection: p.selection, position: p.position, difficulty: p.difficulty, coaching: p.coaching, arrangements: p.arrangements, arrActive: p.arrActive, arrHistory: p.arrHistory, updatedAt: p.updatedAt, savedAt: p.savedAt }); touched(); }
     catch (e) { session.saveError = e.message; touched(); }
   }, 600);
 }

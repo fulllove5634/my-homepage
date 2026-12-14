@@ -8,7 +8,7 @@ import { icon } from '../icons.js';
 import { $, esc, soon, empty, badge, fmtPrecise } from '../ui.js';
 import { session } from '../store.js';
 import { player } from '../player/player.js';
-import { attachSource, isProjectPlaying } from '../data/project.js';
+import { attachSource, isProjectPlaying, setSelection } from '../data/project.js';
 
 export function render(el) {
   const p = session.project, s = p && p.selection, dur = p ? p.info.duration : 0;
@@ -36,6 +36,8 @@ export function render(el) {
       : empty({ ico: 'practice', title: '연습할 음악이 없어요', text: 'Studio에서 음악 파일을 불러오고 연습할 구간을 골라 주세요.', extra: `<a class="btn btn-primary" href="#/studio" style="margin-top:8px">${icon('upload')}음악 불러오기</a>` })}
     </div>
   </section>
+
+  ${planCard(p)}
 
   <section class="surface block">
     <div class="surface-head"><h2>연습 도구</h2></div>
@@ -70,8 +72,25 @@ export function render(el) {
     if (ab.getAttribute('aria-pressed') === 'true') { player.pause(); return; }
     attachSource(); player.setLoop(true); player.setRangeOnly(true); player.seek(s.a); player.play();
   };
+  el.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+    const it = p.coaching.practice.plan.items[+b.dataset.step], err = setSelection({ a: it.range.a, b: it.range.b });
+    if (err) return;
+    attachSource(); player.setRangeOnly(true); player.setLoop(true); player.seek(it.range.a); player.play();
+  });
   let last = '';
   const off = player.on(pl => { const k = pl.state + pl.rangeOnly + pl.loop + isProjectPlaying(); if (k !== last) { last = k; sync(); } });
   sync();
   return off;
+}
+
+/* AI Coach(STEP 06)가 만든 오늘의 연습 계획 — 속도는 '권장값'일 뿐 재생 속도는 아직 바뀌지 않음 */
+function planCard(p) {
+  const c = p && p.coaching && !Array.isArray(p.coaching) ? p.coaching.practice : null;
+  if (!c || !c.plan) return `<section class="surface block"><div class="surface-head"><h2>AI Coach 연습 계획</h2></div><div class="surface-body"><p class="small muted">아직 받은 연습 계획이 없어요. <a href="#/coach">AI Coach</a>에서 시간을 고르고 "연습 시작하기"를 누르면 이곳에 계획이 나타나요.</p></div></section>`;
+  const pl = c.plan;
+  return `<section class="surface block" data-plan><div class="surface-head"><h2>AI Coach 연습 계획</h2>${badge('midi', pl.minutes + '분 · 규칙 기반')}<span class="grow"></span><a class="btn btn-ghost btn-sm" href="#/coach">${icon('coach')}코칭으로 돌아가기</a></div>
+    <div class="surface-body"><ol class="co-plan">${pl.items.map((x, i) => `<li><span class="co-pm"><b class="num">${x.minutes}</b>분</span><div><b>${esc(x.title)}</b>${x.version === 'arr' ? ' <span class="chip" data-tone="accent">편곡본</span>' : ''}<p class="small muted">${esc(x.purpose)}</p>
+      <p class="small num">${esc(x.range.label)} · 권장 속도 ${x.speed}% · ${x.reps}회 반복</p>
+      <button class="btn btn-secondary btn-sm" type="button" data-step="${i}">${icon('repeat')}이 구간 반복 (원곡 속도)</button></div></li>`).join('')}</ol>
+    <p class="note-line">${icon('info')}<span>합계 ${pl.total}분. 권장 속도는 직접 천천히 치거나 메트로놈 앱으로 맞춰 주세요. 재생 속도 조절은 아직 앱에 없어서(준비 중) 반복 재생은 원곡 속도예요.</span></p></div></section>`;
 }

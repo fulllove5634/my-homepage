@@ -329,3 +329,11 @@ STEP 04 이후 추가 예정 위치: `assets/js/arrange/`, `assets/js/coach/`, `
 - MP3 · WAV: 실제 오디오 편곡 불가. 분석 기반 방향 · 코드 간소화 '제안'만 제공(오디오 변경 없음 표시).
 - MIDI 저장(SMF format 1): 음표 · 템포 · 박자 · 조표 · 프로그램 · 트랙 이름만 포함. 서스테인 페달 · 볼륨 · 피치벤드는 미포함.
 - 검증: `node tools/eval/evalArrange.mjs`, Playwright(PC · 모바일 · MP3).
+
+## STEP 06 — 개인 맞춤형 AI Coach (규칙 기반)
+- `assets/js/coach/engine.js`(DOM 없음, `melomr-coach 1.0`): 진단 8항목(MIDI 계산값/MP3·WAV 추정값/분석 불가 구분), 우선 구간 TOP 3(STEP 04 `hardest`와 동일 기준), 연습 계획(5/10/15/20/30/60분, 정수 분 합계 = 선택 시간), 편곡 전후 코칭(STEP 05 실제 재분석), 질문 답변(추천 8개 + 자유 입력, 미지원 질문은 가능한 질문 안내).
+- `views/coach.js`: 요약 / 진단 / TOP 3 / 질문 대화 / 연습 계획 / 편곡 기반 코칭. 듣기·구간 반복은 실제 플레이어 A-B 반복, 편곡·분석은 선택 구간·focus 전달.
+- 저장: `project.coaching = {version,key,minutes,tops,plan,history[],practice?}` (`setCoaching`, autosave). 프로필·편곡이 바뀌면 코칭은 다시 계산되고 이전 답변은 "이전 설정 기준" 표시.
+- Practice: "AI Coach 연습 계획" 카드(단계별 구간 반복). 재생 속도 조절은 아직 없어 권장 속도는 텍스트로만 표시(STEP 07).
+- 한계: 외부 LLM 없음(규칙 기반), 실제 연주 녹음·평가 없음, 속도/반복은 검증된 절대 기준이 아닌 권장값. MP3/WAV는 편곡본 없음.
+- 검증: `node tools/eval/evalCoach.mjs` + Playwright(레벨별 차이, 계획 합계, 질문, 편곡 후 코칭, 저장→복원, 모바일).
