@@ -54,8 +54,8 @@ export function render(el) {
     <ul class="archive">
       <li><a href="classic.html"><b>MeloMR 1.0 홈페이지</b><span>코드 진행 데모 · 요금제 데모 · 한국어 / English / 中文</span>${icon('arrowRight')}</a></li>
       <li><a href="chord-challenge/"><b>CHORD CHALLENGE</b><span>30초 코드 구성음 게임</span>${icon('arrowRight')}</a></li>
-      <li><a href="tour.html"><b>파도 따라, 강릉 하루</b><span>강릉 관광 코스 페이지 (수업 과제)</span>${icon('arrowRight')}</a></li>
-      <li><a href="promo.html"><b>강릉 시네마틱 홍보</b><span>관광 홍보 애니메이션 (수업 과제)</span>${icon('arrowRight')}</a></li>
+      <li><a href="tour.html"><b>THE GANGNEUNG EDIT.</b><span>강릉 관광 큐레이션 사이트 (수업 과제)</span>${icon('arrowRight')}</a></li>
+      <li><a href="promo.html"><b>THE GANGNEUNG EDIT. 15초 필름</b><span>관광 홍보 영상 (수업 과제)</span>${icon('arrowRight')}</a></li>
     </ul>
   </section>`;
 }
